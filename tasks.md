@@ -28,7 +28,7 @@ Status: approved 16 December 2026.
   Done when: the three examples in `requirements.md` pass, plus a price exactly at the maximum (Buy) and one cent over (Skip).
 - [x] **8. Matching.** `matching.py`, no database.
   Done when: at least 40 pairs of real titles give the right answer, with zero wrong matches.
-- [ ] **9. Read DealNews.** Respects robots.txt and waits between pages.
+- [x] **9. Read DealNews.** Respects robots.txt and waits between pages.
   Done when: a saved real page gives the right title, price, usual price and end date, and a broken page gives a clear error.
 - [ ] **10. Read Siman and Walmart.** Same rules.
   Done when: saved real pages give the right prices, and products out of stock are left out.
