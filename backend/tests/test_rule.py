@@ -1,7 +1,9 @@
 from datetime import date, timedelta
 from decimal import Decimal
 
-from app.rule import LocalPrice, Verdict, decide, shipping
+import pytest
+
+from app.rule import LocalPrice, Verdict, decide, price_needed, shipping
 
 TODAY = date(2026, 12, 17)
 SPEAKER_PRICES = [LocalPrice(Decimal("6500"), TODAY)]
@@ -94,3 +96,36 @@ def test_cheap_product_uses_the_15_dollar_minimum() -> None:
     answer = decide(Decimal("5"), Decimal("0"), False, [LocalPrice(Decimal("1000"), TODAY)], TODAY)
 
     assert answer.max_usd == Decimal("7.11")
+
+
+# The price needed (task 19)
+
+NEEDED_CASES = [
+    ("99", "1.2", False),
+    ("119.82", "1.2", False),
+    ("200", "0.5", True),
+    ("12.34", "0.75", False),  # cheap: the $15 minimum decides, not the 25%
+    ("899.99", "6", False),
+    ("0.01", "0", False),
+]
+
+
+@pytest.mark.parametrize(("amazon", "weight", "is_phone"), NEEDED_CASES)
+def test_the_price_needed_is_a_buy_and_a_cent_less_is_not(
+    amazon: str, weight: str, is_phone: bool
+) -> None:
+    needed = price_needed(Decimal(amazon), Decimal(weight), is_phone)
+
+    def verdict(local: Decimal) -> Verdict:
+        prices = [LocalPrice(local, TODAY)]
+        return decide(Decimal(amazon), Decimal(weight), is_phone, prices, TODAY).verdict
+
+    assert needed == needed.quantize(Decimal("0.01"))
+    assert verdict(needed) == Verdict.BUY
+    assert verdict(needed - Decimal("0.01")) == Verdict.SKIP
+
+
+def test_the_first_example_needs_less_than_its_shop_price() -> None:
+    # $99 is a Buy at C$6,500 with a maximum of $119.82, so it needs less than C$6,500.
+    assert price_needed(Decimal("99"), Decimal("1.2"), False) < Decimal("6500")
+    assert price_needed(Decimal("119.82"), Decimal("1.2"), False) <= Decimal("6500")

@@ -45,7 +45,7 @@ def add_find(
     engine: Engine,
     name: str = "JBL Charge 6",
     amazon: str = "99.00",
-    local: str = "6500.00",
+    local: str | None = "6500.00",
     weight: str | None = "1.20",
     category: str | None = "speaker",
     is_phone: bool = False,
@@ -55,7 +55,8 @@ def add_find(
     seen: datetime = NOW - timedelta(hours=1),
     rejected: bool = False,
 ) -> int:
-    """One product with one Amazon deal and one matched shop price. Returns the product id."""
+    """One product with one Amazon deal and one matched shop price, or none if `local` is None.
+    Returns the product id."""
     with Session(engine) as session:
         product = Product(
             key=f"{name.lower()}||||", name=name, brand=name.split()[0].lower(),
@@ -70,6 +71,9 @@ def add_find(
             usual_usd=None, url=f"https://www.dealnews.com/{product.id}.html", image_url=None,
             posted=posted, ends=ends, last_seen=NOW - timedelta(hours=2),
         ))
+        if local is None:
+            session.commit()
+            return product.id
         item = ShopItem(
             shop="Siman", shop_product_id=str(product.id), title=name,
             price_nio=Decimal(local), in_stock=in_stock,
@@ -189,6 +193,7 @@ def test_finds_gives_the_first_example(client: TestClient, database: Engine) -> 
         "prices": [{
             "source": "Siman", "price_nio": "6500.00", "seen_on": "2026-12-17",
             "url": f"https://ni.siman.com/{product_id}/p", "shop_item_id": 1,
+            "typed_price_id": None, "mine": False,
         }],
     }
 

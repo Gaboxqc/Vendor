@@ -10,7 +10,17 @@ from fastapi import Depends, FastAPI, Request, Response
 from fastapi.staticfiles import StaticFiles
 
 from app import db
-from app.api import add_error_handlers, admin, error, finds, login, public_url, search, sources
+from app.api import (
+    add_error_handlers,
+    admin,
+    error,
+    finds,
+    login,
+    prices,
+    public_url,
+    search,
+    sources,
+)
 
 
 def show_app_messages() -> None:
@@ -31,7 +41,7 @@ add_error_handlers(app)
 app.include_router(login.public, prefix="/api")
 app.include_router(search.router, prefix="/api")
 # Everything else answers 401 without a live session. New routers go here.
-for router in (login.private, finds.router, sources.router, admin.router):
+for router in (login.private, finds.router, prices.router, sources.router, admin.router):
     app.include_router(router, prefix="/api", dependencies=[Depends(login.current_account)])
 
 CHANGES = {"POST", "PUT", "PATCH", "DELETE"}

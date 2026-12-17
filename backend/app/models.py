@@ -1,7 +1,7 @@
 """Database tables. Every change here needs a migration: `python run.py migration "what changed"`.
 
-Money is NUMERIC, never float. Dates are stored in UTC. Tables for typed prices and purchases
-arrive with their tasks (19 and later).
+Money is NUMERIC, never float. Dates are stored in UTC. Tables for purchases and sales arrive
+with their tasks (22 and later).
 """
 
 from datetime import datetime
@@ -179,3 +179,32 @@ class RuleSettings(Base):
     under_cheapest: Mapped[Decimal] = mapped_column(SHARE)
     sale_cost: Mapped[Decimal] = mapped_column(USD)
     nio_per_usd: Mapped[Decimal] = mapped_column(RATE)
+
+
+# Where a seller saw a price they typed. The screen turns each into Spanish.
+TYPED_WHERE = ("marketplace", "encuentra24", "other_shop")
+
+
+class TypedPrice(Base):
+    """A local price a seller typed by hand, for a new product. It belongs to the product, so it
+    outlives the deal, and counts for everyone for 30 days. Everyone sees it; nobody sees who typed
+    it. The account is kept only so its owner can delete it."""
+
+    __tablename__ = "typed_price"
+    __table_args__ = (
+        CheckConstraint("price_nio > 0", name="price_above_zero"),
+        CheckConstraint(
+            "seen_at IN ('marketplace', 'encuentra24', 'other_shop')", name="known_place"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    product_id: Mapped[int] = mapped_column(
+        ForeignKey("product.id", ondelete="CASCADE"), index=True
+    )
+    price_nio: Mapped[Decimal] = mapped_column(NIO)
+    seen_at: Mapped[str] = mapped_column(String(20))  # one of TYPED_WHERE
+    typed: Mapped[datetime] = mapped_column(WHEN)
+    account_id: Mapped[int] = mapped_column(
+        ForeignKey("account.id", ondelete="CASCADE"), index=True
+    )
