@@ -15,6 +15,7 @@ npm install
 | Does | Command | Run from |
 |---|---|---|
 | Starts the screens at http://localhost:5173 | `npm run dev` | `frontend` |
+| Everything CI runs | `python run.py check` | the top folder |
 | Tests (backend and frontend) | `python run.py test` | the top folder |
 | Tests, frontend only | `npm test` | `frontend` |
 | Linting | `npm run lint` | `frontend` |

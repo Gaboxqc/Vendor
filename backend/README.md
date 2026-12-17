@@ -18,6 +18,7 @@ pip install -e ".[dev]"
 | Does | Command | Run from |
 |---|---|---|
 | Starts the API at http://localhost:8000/api/health | `uvicorn app.main:app --reload` | `backend` |
+| Everything CI runs | `python run.py check` | the top folder |
 | Tests | `python run.py test` | the top folder |
 | Linting | `ruff check .` | `backend` |
 | Types (strict) | `mypy` | `backend` |
