@@ -1,0 +1,402 @@
+[
+ {
+  "productId": "8865230",
+  "productName": "Celular Samsung S26 Ultra 5G 6.9\" (17.53 cm) 12GB RAM 256GB ROM",
+  "brand": "Samsung",
+  "link": "https://ni.siman.com/celular-samsung-s26-ultra-5g-6-9---17-53-cm--12gb-ram-256gb-rom/p",
+  "items": [
+   {
+    "itemId": "8865224",
+    "name": "CELULAR 17.52 cm (6.9\") S26 ULTRA 12GB RAM 256GB ROM BLANCO",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 55999.13,
+       "ListPrice": 73999.13,
+       "AvailableQuantity": 7,
+       "IsAvailable": true
+      }
+     }
+    ]
+   },
+   {
+    "itemId": "8865228",
+    "name": "CELULAR 17.52 cm (6.9\") S26 ULTRA 12GB RAM 256GB ROM VIOLETA",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 55999.13,
+       "ListPrice": 73999.13,
+       "AvailableQuantity": 2,
+       "IsAvailable": true
+      }
+     }
+    ]
+   },
+   {
+    "itemId": "8865229",
+    "name": "CELULAR 17.52 cm (6.9\") S26 ULTRA 12GB RAM 256GB ROM CELESTE",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 55999.13,
+       "ListPrice": 73999.13,
+       "AvailableQuantity": 2,
+       "IsAvailable": true
+      }
+     }
+    ]
+   },
+   {
+    "itemId": "8865230",
+    "name": "CELULAR 17.52 cm (6.9\") S26 ULTRA 12GB RAM 256GB ROM NEGRO",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 55999.13,
+       "ListPrice": 73999.13,
+       "AvailableQuantity": 8,
+       "IsAvailable": true
+      }
+     }
+    ]
+   },
+   {
+    "itemId": "9185149",
+    "name": "CELULAR 17.52 cm (6.9\") S26 ULTRA 12GB RAM 256GB ROM CELESTE ID",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 10000000.0,
+       "ListPrice": 10000000.0,
+       "AvailableQuantity": 0,
+       "IsAvailable": false
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "productId": "8910811",
+  "productName": "Celular Samsung Galaxy A57 8GB RAM Pantalla 6.7\" (17.02 cm)Octa-Core Cámara Trasera Triple 50MP",
+  "brand": "Samsung",
+  "link": "https://ni.siman.com/celular-samsung-galaxy-a57-8gb-ram-pantalla-6-7---17-02-cm-octa-core-camara-trasera-triple-50mp-/p",
+  "items": [
+   {
+    "itemId": "8910807",
+    "name": "CELULAR 6.7\" A57 8GB RAM 256GB ROM-VIOLETA",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 28999.13,
+       "ListPrice": 28999.13,
+       "AvailableQuantity": 0,
+       "IsAvailable": false
+      }
+     }
+    ]
+   },
+   {
+    "itemId": "8910808",
+    "name": "CELULAR 6.7\" A57 8GB RAM 256GB ROM-GRIS",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 23998.88,
+       "ListPrice": 28999.13,
+       "AvailableQuantity": 0,
+       "IsAvailable": false
+      }
+     }
+    ]
+   },
+   {
+    "itemId": "8910809",
+    "name": "CELULAR 6.7\" A57 8GB RAM 128GB ROM-LIGHT BLUE",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 20998.88,
+       "ListPrice": 21999.0,
+       "AvailableQuantity": 18,
+       "IsAvailable": true
+      }
+     }
+    ]
+   },
+   {
+    "itemId": "8910810",
+    "name": "CELULAR 6.7\" A57 8GB RAM 256GB ROM-DARK BLUE",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 23998.88,
+       "ListPrice": 25999.13,
+       "AvailableQuantity": 0,
+       "IsAvailable": false
+      }
+     }
+    ]
+   },
+   {
+    "itemId": "8910811",
+    "name": "CELULAR 6.7\" A57 8GB RAM 128GB ROM-DARK BLUE",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 20998.88,
+       "ListPrice": 21999.0,
+       "AvailableQuantity": 0,
+       "IsAvailable": false
+      }
+     }
+    ]
+   },
+   {
+    "itemId": "8952115",
+    "name": "CELULAR 6.7\" A57 8GB RAM 256GB ROM-CELESTE",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 10000000.0,
+       "ListPrice": 10000000.0,
+       "AvailableQuantity": 0,
+       "IsAvailable": false
+      }
+     }
+    ]
+   },
+   {
+    "itemId": "8992487",
+    "name": "CELULAR 6.7\" A57 5G 8GB RAM 128GB ROM-GRIS",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 20998.88,
+       "ListPrice": 21999.0,
+       "AvailableQuantity": 10,
+       "IsAvailable": true
+      }
+     }
+    ]
+   },
+   {
+    "itemId": "9183384",
+    "name": "CELULAR  6.7\" A57 8GB RAM 128GB ROM  DUAL SIM-VIOLETA",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 21999.0,
+       "ListPrice": 21999.0,
+       "AvailableQuantity": 0,
+       "IsAvailable": false
+      }
+     }
+    ]
+   },
+   {
+    "itemId": "9183391",
+    "name": "CELULAR  6.7\" A57 8GB RAM 256GB ROM-GRIS",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 25999.0,
+       "ListPrice": 25999.0,
+       "AvailableQuantity": 0,
+       "IsAvailable": false
+      }
+     }
+    ]
+   },
+   {
+    "itemId": "9185153",
+    "name": "CELULAR 17.01 cm (6.7\") A57 8GB RAM 256GB ROM AZUL ID",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 10000000.0,
+       "ListPrice": 10000000.0,
+       "AvailableQuantity": 0,
+       "IsAvailable": false
+      }
+     }
+    ]
+   },
+   {
+    "itemId": "9185154",
+    "name": "CELULAR 17.01 cm (6.7\") A57 8GB RAM 256GB ROM VIOLETA ID",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 10000000.0,
+       "ListPrice": 10000000.0,
+       "AvailableQuantity": 0,
+       "IsAvailable": false
+      }
+     }
+    ]
+   },
+   {
+    "itemId": "9185155",
+    "name": "CELULAR 17.01 cm (6.7\") A57 8GB RAM 256GB ROM CELESTE ID",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 10000000.0,
+       "ListPrice": 10000000.0,
+       "AvailableQuantity": 0,
+       "IsAvailable": false
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "productId": "5893523",
+  "productName": "Power bank I2Go 10,000mAh 10W",
+  "brand": "I2go",
+  "link": "https://ni.siman.com/powerbank-10000-mah-102754774/p",
+  "items": [
+   {
+    "itemId": "5893523",
+    "name": "Powerbank 10000 Mah",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 649.0,
+       "ListPrice": 759.0,
+       "AvailableQuantity": 6,
+       "IsAvailable": true
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "productId": "8766925",
+  "productName": "Audífono inalámbrico deportivo open ear JBL Sense lite",
+  "brand": "JBL",
+  "link": "https://ni.siman.com/audifono-true-wireless-sense-lite-negro-105099295/p",
+  "items": [
+   {
+    "itemId": "8766925",
+    "name": "AUDIFONO TRUE WIRELESS SENSE LITE NEGRO",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 2878.88,
+       "ListPrice": 3598.88,
+       "AvailableQuantity": 0,
+       "IsAvailable": false
+      }
+     }
+    ]
+   },
+   {
+    "itemId": "8766927",
+    "name": "AUDIFONO TRUE WIRELESS SENSE LITE MORADO",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 2878.88,
+       "ListPrice": 3598.88,
+       "AvailableQuantity": 4,
+       "IsAvailable": true
+      }
+     }
+    ]
+   },
+   {
+    "itemId": "8861317",
+    "name": "AUDIFONO TWS EAR HOOK SENSE LITE BEIGE",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 10000000.0,
+       "ListPrice": 10000000.0,
+       "AvailableQuantity": 1,
+       "IsAvailable": true
+      }
+     }
+    ]
+   },
+   {
+    "itemId": "8861319",
+    "name": "AUDIFONOS TWS EAR HOOK SENSE LITE BLANCO",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 2878.88,
+       "ListPrice": 3598.88,
+       "AvailableQuantity": 12,
+       "IsAvailable": true
+      }
+     }
+    ]
+   },
+   {
+    "itemId": "8947713",
+    "name": "AUDIFONOS TWS EAR HOOK SENSE LITE AZUL",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Siman",
+      "commertialOffer": {
+       "Price": 2878.88,
+       "ListPrice": 3598.88,
+       "AvailableQuantity": 1,
+       "IsAvailable": true
+      }
+     }
+    ]
+   }
+  ]
+ }
+]
