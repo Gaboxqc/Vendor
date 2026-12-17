@@ -24,7 +24,7 @@ Status: approved 16 December 2026.
 
 ## Group 2: first feature, Comprar
 
-- [ ] **7. The buying rule.** `rule.py`, no database.
+- [x] **7. The buying rule.** `rule.py`, no database.
   Done when: the three examples in `requirements.md` pass, plus a price exactly at the maximum (Buy) and one cent over (Skip).
 - [ ] **8. Matching.** `matching.py`, no database.
   Done when: at least 40 pairs of real titles give the right answer, with zero wrong matches.
