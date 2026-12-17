@@ -167,7 +167,9 @@ def test_an_unknown_product_is_404(ana: TestClient, database: Engine) -> None:
     assert response.status_code == 404
 
 
-def test_nobody_without_a_session_can_fix_anything(database: Engine) -> None:
+def test_nobody_without_a_session_can_fix_anything(
+    database: Engine, ids: dict[str, int]
+) -> None:
     product_id = add_find(database)
     client = TestClient(app, base_url="https://testserver")
 
