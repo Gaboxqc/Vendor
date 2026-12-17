@@ -76,7 +76,7 @@ Status: approved 16 December 2026.
 
 - [ ] **25. Listing text.** Spanish, editable, copied with one tap.
   Done when: the pasted text on Marketplace needs no fixes.
-- [ ] **26. Backup.** `make backup` and the steps to restore.
+- [ ] **26. Backup.** `python run.py backup` and the steps to restore.
   Done when: a backup is restored into an empty database and the app works with it.
 - [ ] **27. Full check.** Every box in `requirements.md`, and every risk in `design.md`.
   Done when: each one has a test or a note saying how it was checked.
@@ -87,7 +87,9 @@ Status: approved 16 December 2026.
 
 | When | What |
 |---|---|
-| Task 1, after its code is pushed | Create the Render web service from this repo |
+| Done | Render web service connected to this repo. It fails to deploy until task 1 adds a `Dockerfile` |
+| Before task 2 | Install Git, Python and Node on the PC |
+| Before task 5 | Install Docker Desktop, for the development database |
 | Task 4 | Turn on protection for `main` on GitHub |
 | Before task 6 | Create a Neon database and paste its address into Render's settings |
 | Before task 14 | Create a cron-job.org account |

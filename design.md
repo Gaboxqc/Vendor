@@ -151,7 +151,7 @@ Errors always look like `{"code": "price_looks_wrong", "message": "..."}`. The s
 | **A. Neon free** | No end date, 1 GB, wakes by itself | Only 6 hours of history |
 | B. Supabase free | Has more features | Pauses after a quiet week, and someone must resume it by hand |
 
-**Pick: A.** Render's own free database is out, because it is deleted after about 44 days. Gabriel runs `make backup` once a month and keeps the file. It is not stored on GitHub, because the repo is public.
+**Pick: A.** Render's own free database is out, because it is deleted after about 44 days. Gabriel runs `python run.py backup` once a month and keeps the file. It is not stored on GitHub, because the repo is public.
 
 ### 4. Sessions
 
