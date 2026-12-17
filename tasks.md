@@ -15,7 +15,7 @@ Status: approved 16 December 2026.
   Done when: all four run with one command each and pass.
 - [x] **3. React frontend skeleton.** React with TypeScript on Vite, Tailwind v4, TanStack Query, `vitest`, `oxlint`, and the dark look.
   Done when: one page shows the answer from `/api/health` in the approved colors and typeface.
-- [ ] **4. CI on GitHub.** Tests, linting, types, dependencies (`pip-audit`, `npm audit`) and secrets (`gitleaks`).
+- [x] **4. CI on GitHub.** Tests, linting, types, dependencies (`pip-audit`, `npm audit`) and secrets (`gitleaks`).
   Done when: a pull request with a failing test, a type error or a fake secret turns red, and `main` refuses it.
 - [ ] **5. Database and migrations.** PostgreSQL in Docker for development, Alembic.
   Done when: CI builds an empty database from the migrations, goes back, and builds it again.

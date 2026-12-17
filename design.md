@@ -195,7 +195,9 @@ Beyond the agreed stack:
 | `react`, `react-dom` | Builds every screen |
 | `react-router-dom` | Moves between screens |
 | `pytest`, `ruff`, `mypy` | Tests, linting and types in Python |
+| `pip-audit` | Known security problems in Python packages |
 | `vitest`, `oxlint`, `openapi-typescript` | Tests, linting and types in TypeScript |
+| `gitleaks` | Secrets in the repo. A program, not a package: CI downloads it. See decision 9 |
 
 ## Small additions
 
