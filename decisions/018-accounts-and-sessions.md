@@ -2,7 +2,7 @@
 
 17 December 2026
 
-Passwords are hashed with Argon2id (`argon2-cffi`, its default settings) and need at least 8 characters. Usernames are kept in lowercase, so `Ana` and `ana` are one account. When a username does not exist, login still checks a password against a throwaway hash, so a wrong user and a wrong password take as long and get the same answer, `wrong_login`. A disabled account gets that answer too.
+Passwords are hashed with Argon2id (`argon2-cffi`, its default settings) and need at least 8 characters. Usernames are kept as typed and shown that way, but they are unique and matched without regard to capitals, so `Ana` and `ana` are one account and either logs in (changed 17 December 2026 at Gabriel's request; at first they were stored in lowercase). When a username does not exist, login still checks a password against a throwaway hash, so a wrong user and a wrong password take as long and get the same answer, `wrong_login`. A disabled account gets that answer too.
 
 Logging in gives the browser a random 32-byte token in the `vendor_session` cookie (`HttpOnly`, `Secure`, `SameSite=Lax`, 30 days). The `session` table keeps only its SHA-256, so a copy of the database logs nobody in. A plain hash is enough here because the token is random, unlike a password. Every request looks the session up together with its account, so a disabled account stops working on its next request. Logging in also deletes expired sessions.
 
