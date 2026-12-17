@@ -36,7 +36,7 @@ Status: approved 16 December 2026.
   Done when: tests prove that a failing site keeps its old prices, zero products counts as a failure, and two searches cannot run together.
 - [x] **12. API.** `POST /search/run`, `GET /finds`, `GET /sources`.
   Done when: a search without the secret is refused, and `/finds` returns the first example with $119.82 and $52.88.
-- [ ] **13. Comprar screen.** A React screen, with types generated from the API.
+- [x] **13. Comprar screen.** A React screen, with types generated from the API.
   Done when: it works at 360 px and on a desktop, and shows loading, waking up, empty and failed states in Spanish.
 - [ ] **14. Schedule.** cron-job.org wakes the search three times a day.
   Done when: three searches finish in one day with nobody touching anything.
