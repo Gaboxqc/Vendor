@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.api import ApiError, get_clock, get_engine, get_readers
 from app.models import SourceRun
-from app.search import Readers, run_search
+from app.search import Readers, SearchResult, run_search
 
 log = logging.getLogger(__name__)
 router = APIRouter()
@@ -42,13 +42,25 @@ def search_is_due(engine: Engine, now: datetime) -> bool:
     return last is None or now - last >= SEARCH_EVERY
 
 
-def _search_in_background(engine: Engine, readers: Readers | None) -> None:
+def _search_in_background(
+    engine: Engine, readers: Readers | None, clock: Callable[[], datetime]
+) -> None:
     try:
-        result = run_search(engine, readers)
+        result = run_search(engine, readers, clock)
     except Exception:
         log.exception("The search broke.")
         return
-    log.info("Search finished: %s", result)
+    log.info("Search finished: %s", describe(result))
+
+
+def describe(result: SearchResult) -> str:
+    """One line for the log, such as "DealNews ok, 84; Siman failed (timed out)"."""
+    if not result.ran:
+        return "another search was running, so this one read nothing"
+    return "; ".join(
+        f"{site.site} ok, {site.count}" if site.ok else f"{site.site} failed ({site.message})"
+        for site in result.sites
+    )
 
 
 @router.post("/search/run", status_code=202)
@@ -65,5 +77,5 @@ def start_search(
         raise ApiError(401, "wrong_secret", "The search secret is missing or wrong.")
     if not search_is_due(engine, clock()):
         return SearchStarted(started=False)
-    background.add_task(_search_in_background, engine, readers)
+    background.add_task(_search_in_background, engine, readers, clock)
     return SearchStarted(started=True)

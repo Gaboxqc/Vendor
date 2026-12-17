@@ -93,7 +93,8 @@ Status: approved 16 December 2026.
 | Task 4 | Turn on protection for `main` on GitHub |
 | Done | Create a Neon database and paste its address into Render's settings |
 | Task 6 | In Render, set Auto-Deploy to "After CI Checks Pass" and the health check path to `/api/health` |
-| Before task 14 | Add `SEARCH_SECRET` in Render's settings: a long random value, the same one cron-job.org will send in the `X-Search-Secret` header |
-| Before task 14 | Create a cron-job.org account |
+| Done | Add `SEARCH_SECRET` in Render's settings: a long random value, the same one cron-job.org will send in the `X-Search-Secret` header |
+| Done | Create a cron-job.org account |
+| Task 14 | Set up the cron-job.org job as in "The search schedule" in `backend/README.md` |
 
 Passwords, database addresses and secrets go straight into Render, or into `.env` on the PC. Never in the chat, never in the repo.

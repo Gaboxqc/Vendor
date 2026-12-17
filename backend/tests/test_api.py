@@ -1,5 +1,6 @@
 """The API, against the test PostgreSQL. The search reads saved pages, never the real sites."""
 
+import logging
 import secrets
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
@@ -129,6 +130,37 @@ def test_a_search_that_is_not_due_does_not_start(client: TestClient, database: E
     assert response.status_code == 202
     assert response.json() == {"started": False}
     assert source_runs(database) == 1
+
+
+def test_one_day_of_the_schedule_runs_three_searches(
+    client: TestClient, database: Engine, caplog: pytest.LogCaptureFixture
+) -> None:
+    """cron-job.org calls at minute 0 and minute 3 of 7:00, 13:00 and 19:00 in Managua (decision
+    017). Each pair starts one search, and each finished search says so in the log."""
+    caplog.set_level(logging.INFO, logger="app")
+    morning = datetime(2026, 12, 17, 13, tzinfo=UTC)  # 7:00 in Managua
+    started = []
+    for hours in (0, 6, 12):
+        for minutes in (0, 3):
+            when = morning + timedelta(hours=hours, minutes=minutes)
+            app.dependency_overrides[get_clock] = lambda when=when: lambda: when
+            response = client.post("/api/search/run", headers={"X-Search-Secret": SECRET})
+            assert response.status_code == 202
+            started.append(response.json()["started"])
+
+    assert started == [True, False, True, False, True, False]
+    finished = [r.getMessage() for r in caplog.records if "Search finished" in r.getMessage()]
+    assert len(finished) == 3
+    assert "DealNews ok, " in finished[0]
+
+
+def test_the_app_messages_reach_the_server_log() -> None:
+    """Render keeps what the app writes to standard error. Uvicorn only sets up its own loggers,
+    so the app's info messages, such as a finished search, need a handler of their own."""
+    logger = logging.getLogger("app.api.search")
+
+    assert logger.isEnabledFor(logging.INFO)
+    assert logging.getLogger("app").handlers
 
 
 # GET /api/finds
