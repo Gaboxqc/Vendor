@@ -1,0 +1,26 @@
+import { useQuery } from "@tanstack/react-query";
+import { getHealth } from "../api/client";
+
+/** Shows whether the API answers. The first page, until the real screens arrive. */
+export function HealthPage() {
+  const health = useQuery({ queryKey: ["health"], queryFn: getHealth });
+
+  let message: string;
+  if (health.isPending) {
+    message = "Consultando el servidor…";
+  } else if (health.isError) {
+    message = "No se pudo contactar el servidor.";
+  } else {
+    message = `El servidor responde: ${health.data.status}`;
+  }
+
+  return (
+    <main className="mx-auto max-w-2xl px-4 py-10">
+      <h1 className="text-5xl font-light">Vendor</h1>
+      <output className="mt-8 block border-y border-line py-4">
+        {message}
+      </output>
+      <p className="mt-4 text-quiet">Estado de la API</p>
+    </main>
+  );
+}
