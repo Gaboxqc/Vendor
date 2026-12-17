@@ -214,7 +214,7 @@ def dev() -> int:
         ),
         subprocess.Popen([npm_exe, "run", "dev"], cwd=FRONTEND),
     ]
-    print("\nScreens: http://localhost:5173   API: http://localhost:8000/api/health")
+    print("\nScreens: http://localhost:5173/vendor/   API: http://localhost:8000/api/health")
     print("Press Ctrl+C to stop.\n", flush=True)
     try:
         while all(process.poll() is None for process in processes):

@@ -25,6 +25,11 @@ export class ApiError extends Error {
   }
 }
 
+/** The API's address, under the screens' own base path: `/vendor/api/...` (decision 020). */
+export function api(path: string): string {
+  return `${import.meta.env.BASE_URL}api/${path}`;
+}
+
 async function request(method: "GET" | "POST", path: string, body?: unknown): Promise<Response> {
   const init: RequestInit = { method };
   if (body !== undefined) {
@@ -52,9 +57,9 @@ async function getJson<T>(path: string): Promise<T> {
 }
 
 /** Ask the API if it is running. Throws if it does not answer with 200. */
-export const getHealth = () => getJson<Health>("/api/health");
-export const getFinds = () => getJson<Finds>("/api/finds");
-export const getSources = () => getJson<Sources>("/api/sources");
+export const getHealth = () => getJson<Health>(api("health"));
+export const getFinds = () => getJson<Finds>(api("finds"));
+export const getSources = () => getJson<Sources>(api("sources"));
 
 /** True when an answer means there is no live session: log in again. */
 export function isLoggedOut(error: unknown): boolean {
@@ -64,7 +69,7 @@ export function isLoggedOut(error: unknown): boolean {
 /** Who is logged in, or null when nobody is. */
 export async function getMe(): Promise<Me | null> {
   try {
-    return await getJson<Me>("/api/me");
+    return await getJson<Me>(api("me"));
   } catch (error) {
     if (isLoggedOut(error)) return null;
     throw error;
@@ -73,13 +78,13 @@ export async function getMe(): Promise<Me | null> {
 
 /** Start a session. A wrong user, a wrong password and a locked account all throw `wrong_login`. */
 export async function logIn(username: string, password: string): Promise<Me> {
-  return (await (await request("POST", "/api/login", { username, password })).json()) as Me;
+  return (await (await request("POST", api("login"), { username, password })).json()) as Me;
 }
 
 /** End this browser's session. Already logged out counts as done. */
 export async function logOut(): Promise<void> {
   try {
-    await request("POST", "/api/logout");
+    await request("POST", api("logout"));
   } catch (error) {
     if (!isLoggedOut(error)) throw error;
   }

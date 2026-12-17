@@ -6,11 +6,12 @@ Status: approved 16 December 2026. Requirements: [requirements.md](requirements.
 
 **Stack:** Python with FastAPI and PostgreSQL behind. React with TypeScript in front, built with Vite, styled with Tailwind, data loaded with TanStack Query. See decision 8.
 
-One web service holds everything: FastAPI serves the API and the built React app. A scheduler on the internet wakes it three times a day to run the search.
+One web service holds everything: FastAPI serves the API and the built React app. Sellers open it at `gabrielmayorga.dev/vendor`: Gabriel's personal site on Vercel forwards that path to Render, so the browser sees one address (decision 20). A scheduler on the internet wakes it three times a day to run the search.
 
 ```mermaid
 flowchart LR
-  S[Seller's browser] -->|HTTPS, session cookie| R
+  S[Seller's browser] -->|HTTPS, session cookie| V[gabrielmayorga.dev/vendor, Vercel rewrite]
+  V --> R
   C[cron-job.org, 3 times a day] -->|secret header| R
   subgraph R[Render, free web service]
     W[React app] --- A[FastAPI] --- J[Search job]
@@ -139,7 +140,7 @@ Errors always look like `{"code": "price_looks_wrong", "message": "..."}`. The s
 | **A. One Render service for API and React** | One address, one deploy, simple cookies | Sleeps after 15 minutes, a minute to wake |
 | B. React on a static host, API on Render | The first screen opens at once | Two addresses: login cookies get blocked by some browsers |
 
-**Pick: A.** Waking up is annoying, but broken logins are worse. Render says not to use free services for production, and its terms don't clearly say yes or no to business use. If that becomes a problem, the app is one Docker image and can move in an afternoon.
+**Pick: A.** Waking up is annoying, but broken logins are worse. Since decision 20, sellers reach it through a rewrite at `gabrielmayorga.dev/vendor`, which keeps one address in the browser. Render says not to use free services for production, and its terms don't clearly say yes or no to business use. If that becomes a problem, the app is one Docker image and can move in an afternoon.
 
 ### 2. What runs the search
 

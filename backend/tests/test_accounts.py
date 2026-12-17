@@ -179,6 +179,64 @@ def test_a_change_from_our_own_page_is_accepted(client: TestClient) -> None:
     assert response.status_code == 200
 
 
+# Behind the personal site (decision 020)
+
+SITE = "https://gabrielmayorga.dev"
+
+
+@pytest.fixture
+def behind_site(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PUBLIC_URL", f"{SITE}/vendor/")
+
+
+def test_behind_the_site_the_cookie_stays_under_vendor(
+    client: TestClient, behind_site: None
+) -> None:
+    response = client.post("/api/login", json={"username": "ana", "password": PASSWORD})
+
+    assert "path=/vendor;" in response.headers["set-cookie"].lower()
+
+
+def test_behind_the_site_a_login_from_its_pages_is_accepted(
+    client: TestClient, behind_site: None
+) -> None:
+    response = client.post(
+        "/api/login", json={"username": "ana", "password": PASSWORD}, headers={"Origin": SITE}
+    )
+
+    assert response.status_code == 200
+
+
+@pytest.mark.parametrize(
+    "origin", ["https://evil.example", "http://gabrielmayorga.dev", "https://x.gabrielmayorga.dev"]
+)
+def test_behind_the_site_other_sites_are_still_refused(
+    client: TestClient, behind_site: None, origin: str
+) -> None:
+    response = client.post(
+        "/api/login", json={"username": "ana", "password": PASSWORD}, headers={"Origin": origin}
+    )
+
+    assert response.status_code == 403
+
+
+def test_logout_clears_the_cookie_on_the_same_path(
+    client: TestClient, behind_site: None
+) -> None:
+    log_in(client)
+    response = client.post("/api/logout", headers={"Cookie": f"{COOKIE}={client.cookies[COOKIE]}"})
+
+    assert response.status_code == 204
+    assert "path=/vendor;" in response.headers["set-cookie"].lower()
+
+
+def test_every_answer_has_the_security_headers(client: TestClient) -> None:
+    for response in (client.get("/api/health"), client.get("/api/me")):
+        assert response.headers["x-content-type-options"] == "nosniff"
+        assert response.headers["x-frame-options"] == "DENY"
+        assert response.headers["referrer-policy"] == "same-origin"
+
+
 # Lockout (task 16)
 
 WRONG = "x" * 12

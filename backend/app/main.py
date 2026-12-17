@@ -10,7 +10,7 @@ from fastapi import Depends, FastAPI, Request, Response
 from fastapi.staticfiles import StaticFiles
 
 from app import db
-from app.api import add_error_handlers, error, finds, login, search, sources
+from app.api import add_error_handlers, error, finds, login, public_url, search, sources
 
 
 def show_app_messages() -> None:
@@ -36,10 +36,25 @@ for router in (login.private, finds.router, sources.router):
 
 CHANGES = {"POST", "PUT", "PATCH", "DELETE"}
 
+# The personal site leaves its own headers off /vendor, so Vendor sends these itself.
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "same-origin",
+}
+
 
 def origin_is_ours(origin: str, host: str | None) -> bool:
-    """True if the page that sent the request came from this server's own address."""
-    return host is not None and urlsplit(origin).netloc == host
+    """True if the page that sent the request came from this server's own address, or from the
+    address sellers use when the personal site forwards to this server (PUBLIC_URL)."""
+    sender = urlsplit(origin)
+    if host is not None and sender.netloc == host:
+        return True
+    url = public_url()
+    if url is None:
+        return False
+    public = urlsplit(url)
+    return (sender.scheme, sender.netloc) == (public.scheme, public.netloc)
 
 
 @app.middleware("http")
@@ -54,8 +69,12 @@ async def refuse_other_sites(
         and origin is not None
         and not origin_is_ours(origin, request.headers.get("host"))
     ):
-        return error(403, "wrong_origin", "Changes are only accepted from Vendor's own pages.")
-    return await call_next(request)
+        refused = error(403, "wrong_origin", "Changes are only accepted from Vendor's own pages.")
+        refused.headers.update(SECURITY_HEADERS)
+        return refused
+    response = await call_next(request)
+    response.headers.update(SECURITY_HEADERS)
+    return response
 
 
 @app.get("/api/health")

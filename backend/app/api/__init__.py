@@ -1,5 +1,6 @@
 """The API under /api: what each endpoint needs, and the one shape every error has."""
 
+import os
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta, timezone
 
@@ -58,6 +59,13 @@ def get_engine() -> Engine:
 def get_readers() -> Readers | None:
     """None means the real sites."""
     return None
+
+
+def public_url() -> str | None:
+    """Where sellers open Vendor when it is not this server's own address, such as
+    `https://gabrielmayorga.dev/vendor` behind the personal site's rewrite (decision 020). Render
+    sets it as PUBLIC_URL; on the PC and in tests it is unset."""
+    return os.environ.get("PUBLIC_URL", "").rstrip("/") or None
 
 
 def get_clock() -> Callable[[], datetime]:

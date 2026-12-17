@@ -3,15 +3,23 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  // Sellers open Vendor at /vendor on the personal site, which forwards to Render without the
+  // /vendor part (decision 020). So the screens load their files and call the API under /vendor.
+  base: "/vendor/",
   plugins: [react(), tailwindcss()],
   server: {
-    // While developing, send /api calls to the FastAPI server.
+    // While developing, do what the personal site does: send /vendor/api to the FastAPI server.
     proxy: {
-      "/api": "http://localhost:8000",
+      "/vendor/api": {
+        target: "http://localhost:8000",
+        rewrite: (path) => path.replace(/^\/vendor/, ""),
+      },
     },
   },
   test: {
     environment: "jsdom",
+    // Vitest serves from "/" by default; test with the base path the real screens use.
+    env: { BASE_URL: "/vendor/" },
     include: ["src/**/*.test.tsx", "src/**/*.test.ts"],
   },
 });
