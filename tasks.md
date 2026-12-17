@@ -60,7 +60,7 @@ Status: approved 16 December 2026.
 
 - [x] **19. Typed prices.** Table, `/price-checks`, add and delete.
   Done when: a price typed by one account changes the answer for another, and nobody can see who typed it.
-- [ ] **20. Precios screen.**
+- [x] **20. Precios screen.**
   Done when: typing a price shows the answer without reloading, and a price that looks too low asks for confirmation.
 - [ ] **21. Fix mistakes.** Correct a weight, reject a match.
   Done when: a rejected match is still rejected after the next search.

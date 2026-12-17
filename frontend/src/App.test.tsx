@@ -187,6 +187,20 @@ describe("App", () => {
     expect(comprar.getAttribute("aria-current")).toBeNull();
   });
 
+  it("opens Precios for every seller", async () => {
+    stubApi({
+      ...empty,
+      "GET /vendor/api/me": () => Response.json(ana),
+      "GET /vendor/api/price-checks": () => Response.json({ items: [] }),
+    });
+    renderApp();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Precios" }));
+
+    expect(await screen.findByRole("heading", { name: "Precios" })).toBeDefined();
+    expect(await screen.findByText(/Ahora no hace falta ningún precio/)).toBeDefined();
+  });
+
   it("shows Administrar only to the admin", async () => {
     stubApi({ ...empty, "GET /vendor/api/me": () => Response.json(ana) });
     renderApp();
