@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getFinds, retryWhileWaking } from "../api/client";
 import { FindRow } from "../components/FindRow";
+import { usd } from "../format";
 import { SourcesNotice } from "../components/SourcesNotice";
 import { useSlow } from "../useSlow";
 
@@ -9,10 +10,12 @@ type Props = {
   wakeAfterMs?: number;
   /** While it wakes up, ask again this often, for about 90 seconds in all. */
   retryDelayMs?: number;
+  /** What the seller has to spend. Nothing that costs more is in the list. */
+  moneyUsd?: string;
 };
 
 /** Comprar: what to buy now, most profit first. Tap a product for its prices and costs. */
-export function ComprarPage({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) {
+export function ComprarPage({ wakeAfterMs = 4000, retryDelayMs = 3000, moneyUsd }: Props) {
   const finds = useQuery({
     queryKey: ["finds"],
     queryFn: getFinds,
@@ -64,7 +67,10 @@ export function ComprarPage({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) 
   return (
     <main className="mx-auto max-w-2xl px-4 py-8 sm:py-10">
       <h1 className="text-5xl font-light">Comprar</h1>
-      <p className="mt-2 text-quiet">Lo que vale la pena comprar ahora, con más ganancia primero.</p>
+      <p className="mt-2 text-quiet">
+        Lo que vale la pena comprar ahora, con más ganancia primero.
+        {moneyUsd !== undefined && ` Solo lo que cuesta ${usd(moneyUsd)} o menos, con envío.`}
+      </p>
       <SourcesNotice />
       <div className="mt-6 border-t border-line">{body}</div>
     </main>

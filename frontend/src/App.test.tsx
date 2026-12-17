@@ -5,7 +5,7 @@ import type { Me } from "./api/client";
 import { App } from "./App";
 import { makeQueryClient } from "./queryClient";
 
-const ana: Me = { username: "ana", is_admin: false, money_usd: null };
+const ana: Me = { username: "ana", is_admin: false, money_usd: "100.00" };
 const loggedOut = () =>
   Response.json({ code: "not_logged_in", message: "Log in first." }, { status: 401 });
 const wrongLogin = () =>
@@ -127,6 +127,64 @@ describe("App", () => {
     stubApi({ ...empty, "GET /vendor/api/me": () => Response.json(ana), "GET /vendor/api/finds": loggedOut });
     renderApp();
     expect(await screen.findByRole("button", { name: "Entrar" })).toBeDefined();
+  });
+
+  it("lowering the money to $50 removes what costs more from Comprar", async () => {
+    let money = "100.00";
+    const find = (product_id: number, name: string, amazon_usd: string) => ({
+      product_id,
+      name,
+      amazon_usd,
+      shipping_usd: "8.40",
+      weight_lb: "1.20",
+      weight_source: "seller",
+      max_usd: "119.82",
+      sell_nio: "5980.00",
+      profit_usd: "20.00",
+      deal_url: "https://www.dealnews.com/x",
+      deal_seen_at: "2026-12-17T14:05:00Z",
+      prices: [],
+    });
+    const all = [find(1, "JBL Charge 6", "90.00"), find(2, "Anker Soundcore", "40.00")];
+    stubApi({
+      ...empty,
+      "GET /vendor/api/me": () => Response.json({ ...ana, money_usd: money }),
+      // Like the API: Amazon price plus shipping at most the money.
+      "GET /vendor/api/finds": () =>
+        Response.json({
+          items: all.filter((f) => Number(f.amazon_usd) + Number(f.shipping_usd) <= Number(money)),
+        }),
+      "PATCH /vendor/api/me": (init) => {
+        money = (JSON.parse(String(init?.body)) as { money_usd: string }).money_usd;
+        money = Number(money).toFixed(2);
+        return Response.json({ ...ana, money_usd: money });
+      },
+    });
+    renderApp();
+    expect(await screen.findByText("JBL Charge 6")).toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "Cuenta" }));
+    fireEvent.change(await screen.findByLabelText("Dólares"), { target: { value: "50" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(await screen.findByText("Guardado. Comprar ya usa $50.00.")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Comprar" }));
+
+    expect(await screen.findByText("Anker Soundcore")).toBeDefined();
+    expect(screen.queryByText("JBL Charge 6")).toBeNull();
+    expect(screen.getByText(/Solo lo que cuesta \$50\.00 o menos/)).toBeDefined();
+  });
+
+  it("marks the screen that is open", async () => {
+    stubApi({ ...empty, "GET /vendor/api/me": () => Response.json(ana) });
+    renderApp();
+    const comprar = await screen.findByRole("button", { name: "Comprar" });
+    expect(comprar.getAttribute("aria-current")).toBe("page");
+
+    fireEvent.click(screen.getByRole("button", { name: "Cuenta" }));
+
+    expect(await screen.findByRole("heading", { name: "Cuenta" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Cuenta" }).getAttribute("aria-current")).toBe("page");
+    expect(comprar.getAttribute("aria-current")).toBeNull();
   });
 
   it("waits for a sleeping server before asking for a login", async () => {

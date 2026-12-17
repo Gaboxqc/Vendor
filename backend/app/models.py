@@ -19,6 +19,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -125,7 +126,7 @@ class SourceRun(Base):
 class Account(Base):
     """A seller. The admin creates accounts; the first admin comes from `python run.py admin`.
     Usernames are kept as typed but are unique and matched without regard to capitals.
-    `money_usd` empty means the seller has not said yet."""
+    `money_usd` is what the seller has to spend; it starts at $100."""
 
     __tablename__ = "account"
 
@@ -134,7 +135,7 @@ class Account(Base):
     password_hash: Mapped[str] = mapped_column(Text)  # Argon2, with its own salt
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False)
     disabled: Mapped[bool] = mapped_column(Boolean, default=False)
-    money_usd: Mapped[Decimal | None] = mapped_column(USD)
+    money_usd: Mapped[Decimal] = mapped_column(USD, server_default=text("100"))
     # The lockout: wrong passwords since `first_failed_at`, and the end of a lock.
     failed_logins: Mapped[int] = mapped_column(Integer, default=0)
     first_failed_at: Mapped[datetime | None] = mapped_column(WHEN)
