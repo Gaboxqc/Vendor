@@ -34,7 +34,8 @@ def python(*args: str) -> int:
 
 
 def secrets() -> int:
-    """Scan the whole git history for secrets. CI always runs it; a PC without gitleaks skips it."""
+    """Scan the history of the checked-out commit for secrets. CI always runs it; a PC without
+    gitleaks skips it. Other branches are left out, so a throwaway branch cannot fail this one."""
     exe = shutil.which("gitleaks")
     if exe is None:
         if os.environ.get("CI"):
@@ -43,7 +44,7 @@ def secrets() -> int:
         print("WARNING: gitleaks is not installed, so secrets were not checked here.")
         print("CI still checks them. To check here too: winget install gitleaks")
         return 0
-    return subprocess.call([exe, "git", "--redact", "--no-banner", str(ROOT)])
+    return subprocess.call([exe, "git", "--redact", "--no-banner", "--log-opts=HEAD", str(ROOT)])
 
 
 def test() -> int:
