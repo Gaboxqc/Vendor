@@ -17,8 +17,8 @@ Status: approved 16 December 2026.
   Done when: one page shows the answer from `/api/health` in the approved colors and typeface.
 - [x] **4. CI on GitHub.** Tests, linting, types, dependencies (`pip-audit`, `npm audit`) and secrets (`gitleaks`).
   Done when: a pull request with a failing test, a type error or a fake secret turns red, and `main` refuses it.
-- [ ] **5. Database and migrations.** PostgreSQL in Docker for development, Alembic.
-  Done when: CI builds an empty database from the migrations, goes back, and builds it again.
+- [ ] **5. Database and migrations.** PostgreSQL on Gabriel's PC for development, Alembic.
+  Done when: `python run.py dev` runs on the PC against its database, and CI builds an empty database from the migrations, goes back, and builds it again.
 - [ ] **6. First deploy.** One Docker image on Render, connected to Neon.
   Done when: the public address shows the page, says the database answers, and only updates after CI passes.
 
@@ -89,9 +89,9 @@ Status: approved 16 December 2026.
 |---|---|
 | Done | Render web service connected to this repo. It fails to deploy until task 1 adds a `Dockerfile` |
 | Before task 2 | Install Git, Python and Node on the PC |
-| Before task 5 | Install Docker Desktop, for the development database |
+| Done | Install Node.js and PostgreSQL 17 on the PC, for local development (decision 010) |
 | Task 4 | Turn on protection for `main` on GitHub |
 | Before task 6 | Create a Neon database and paste its address into Render's settings |
 | Before task 14 | Create a cron-job.org account |
 
-Passwords, database addresses and secrets go straight into Render. Never in the chat, never in the repo.
+Passwords, database addresses and secrets go straight into Render, or into `.env` on the PC. Never in the chat, never in the repo.

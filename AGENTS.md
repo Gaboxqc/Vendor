@@ -12,7 +12,7 @@ Gabriel's PC is Windows and CI is Linux, so every command goes through one Pytho
 
 | Command | Does | Added in task |
 |---|---|---|
-| `python run.py dev` | Runs the API, the screens and a local database | 5 |
+| `python run.py dev` | Runs the API and the screens against the PostgreSQL on the PC | 5 |
 | `python run.py check` | Everything CI runs: tests, linting, types, dependencies, secrets | 4 |
 | `python run.py test` | Tests only, backend and frontend | 2, 3 |
 | `python run.py types` | Regenerates the TypeScript types from the API | 13 |
@@ -21,6 +21,8 @@ Gabriel's PC is Windows and CI is Linux, so every command goes through one Pytho
 
 ## How to work
 
+- Work in the clone on Gabriel's PC, `C:\Users\Gabox\PycharmProjects\Vendor`. Code, tests and the database run there. See `decisions/010-local-development.md`.
+- Run `python run.py check` on the PC before every push.
 - Take the next open task in `tasks.md`. One task, one branch, one pull request.
 - Write the test with the code. A task is done when its "done when" check passes, CI is green and its box is ticked.
 - Stop after each group and wait for Gabriel's approval.
@@ -40,7 +42,7 @@ Gabriel's PC is Windows and CI is Linux, so every command goes through one Pytho
 
 ## Never
 
-- Put a password, secret, database address, real account or real sale in the repo. It is public.
+- Put a password, secret, database address, real account or real sale in the repo. It is public. Local passwords and addresses go in `.env`, which git ignores.
 - Read Amazon or Facebook with a program, or post to them.
 - Ignore `robots.txt`, skip the 2-second pause, or work around a site that blocks us.
 - Delete saved prices because a site failed or returned nothing.

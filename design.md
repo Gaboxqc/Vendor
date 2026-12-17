@@ -38,6 +38,10 @@ frontend/src/  pages/  components/  api/
 
 `rule.py` and `matching.py` are pure functions with no database or network, so the money logic is easy to test.
 
+## Development
+
+Everything is built and run on Gabriel's Windows PC (decision 10). The PC has Python, Node.js and PostgreSQL 17, installed directly. `python run.py dev` starts the API and the screens against that database. Local passwords and the database address live in `.env`, which git ignores. CI checks every pull request with its own empty PostgreSQL. Render and Neon only run the live app.
+
 ## Data model
 
 | Table | Holds | Who sees it |
@@ -153,7 +157,7 @@ Errors always look like `{"code": "price_looks_wrong", "message": "..."}`. The s
 | **A. Neon free** | No end date, 1 GB, wakes by itself | Only 6 hours of history |
 | B. Supabase free | Has more features | Pauses after a quiet week, and someone must resume it by hand |
 
-**Pick: A.** Render's own free database is out, because it is deleted after about 44 days. Gabriel runs `python run.py backup` once a month and keeps the file. It is not stored on GitHub, because the repo is public.
+**Pick: A.** Render's own free database is out, because it is deleted after about 44 days. For development, PostgreSQL runs on Gabriel's PC (decision 10). Gabriel runs `python run.py backup` once a month and keeps the file. It is not stored on GitHub, because the repo is public.
 
 ### 4. Sessions
 
