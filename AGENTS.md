@@ -17,6 +17,7 @@ Gabriel's PC is Windows and CI is Linux, so every command goes through one Pytho
 | `python run.py test` | Tests only, backend and frontend | 2, 3 |
 | `python run.py types` | Regenerates the TypeScript types from the API | 13 |
 | `python run.py migration "name"` | Creates a database migration | 5 |
+| `python run.py admin <username>` | Creates the first admin, asking for the password | 15 |
 | `python run.py backup` | Saves a copy of the database | 26 |
 
 ## How to work

@@ -41,6 +41,7 @@ def engine() -> Iterator[Engine]:
 def database(engine: Engine) -> Iterator[Engine]:
     with engine.begin() as connection:
         connection.execute(
-            text("TRUNCATE product, deal, shop_item, match, source_run RESTART IDENTITY CASCADE")
+            text("TRUNCATE product, deal, shop_item, match, source_run, account, session"
+                 " RESTART IDENTITY CASCADE")
         )
     yield engine
