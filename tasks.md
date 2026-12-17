@@ -13,7 +13,7 @@ Status: approved 16 December 2026.
 
 - [ ] **2. Backend skeleton.** FastAPI with `GET /api/health`, `pytest`, `ruff`, strict `mypy`.
   Done when: all four run with one command each and pass.
-- [ ] **3. Frontend skeleton.** Vite, TypeScript, Tailwind v4, TanStack Query, `vitest`, `oxlint`, and the dark look.
+- [ ] **3. React frontend skeleton.** React with TypeScript on Vite, Tailwind v4, TanStack Query, `vitest`, `oxlint`, and the dark look.
   Done when: one page shows the answer from `/api/health` in the approved colors and typeface.
 - [ ] **4. CI on GitHub.** Tests, linting, types, dependencies (`pip-audit`, `npm audit`) and secrets (`gitleaks`).
   Done when: a pull request with a failing test, a type error or a fake secret turns red, and `main` refuses it.
@@ -36,7 +36,7 @@ Status: approved 16 December 2026.
   Done when: tests prove that a failing site keeps its old prices, zero products counts as a failure, and two searches cannot run together.
 - [ ] **12. API.** `POST /search/run`, `GET /finds`, `GET /sources`.
   Done when: a search without the secret is refused, and `/finds` returns the first example with $119.82 and $52.88.
-- [ ] **13. Comprar screen.** Types generated from the API.
+- [ ] **13. Comprar screen.** A React screen, with types generated from the API.
   Done when: it works at 360 px and on a desktop, and shows loading, waking up, empty and failed states in Spanish.
 - [ ] **14. Schedule.** cron-job.org wakes the search three times a day.
   Done when: three searches finish in one day with nobody touching anything.

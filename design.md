@@ -4,6 +4,8 @@ Status: approved 16 December 2026. Requirements: [requirements.md](requirements.
 
 ## Architecture
 
+**Stack:** Python with FastAPI and PostgreSQL behind. React with TypeScript in front, built with Vite, styled with Tailwind, data loaded with TanStack Query. See decision 8.
+
 One web service holds everything: FastAPI serves the API and the built React app. A scheduler on the internet wakes it three times a day to run the search.
 
 ```mermaid
@@ -190,6 +192,7 @@ Beyond the agreed stack:
 | `alembic` | Changes the database without losing data |
 | `argon2-cffi` | Password hashing |
 | `psycopg` | PostgreSQL driver |
+| `react`, `react-dom` | Builds every screen |
 | `react-router-dom` | Moves between screens |
 | `pytest`, `ruff`, `mypy` | Tests, linting and types in Python |
 | `vitest`, `oxlint`, `openapi-typescript` | Tests, linting and types in TypeScript |

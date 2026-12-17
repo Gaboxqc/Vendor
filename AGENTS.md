@@ -2,6 +2,10 @@
 
 Vendor finds tech deals on Amazon worth reselling in Nicaragua. Read `requirements.md`, `design.md` and `tasks.md` before changing anything.
 
+## Stack
+
+FastAPI and PostgreSQL behind, React with TypeScript in front, built with Vite. Every screen is a React component. See `decisions/008-react.md`.
+
 ## Commands
 
 Gabriel's PC is Windows and CI is Linux, so every command goes through one Python script, `run.py`, that works on both.
