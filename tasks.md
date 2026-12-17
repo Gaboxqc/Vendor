@@ -1,0 +1,95 @@
+# Vendor: tasks
+
+Status: approved 16 December 2026.
+
+**How we work:** one task, one branch, one pull request. A task is finished only when its check passes and CI is green. Claude stops after each group and waits for approval.
+
+## Group 0: find out if the plan works
+
+- [ ] **1. Repeat the source test from Render.** Throwaway code.
+  Done when: the log shows products from Siman and Walmart and deals from DealNews. If one is blocked, stop and change decision 004 before anything else.
+
+## Group 1: setup and CI
+
+- [ ] **2. Backend skeleton.** FastAPI with `GET /api/health`, `pytest`, `ruff`, strict `mypy`.
+  Done when: all four run with one command each and pass.
+- [ ] **3. Frontend skeleton.** Vite, TypeScript, Tailwind v4, TanStack Query, `vitest`, `oxlint`, and the dark look.
+  Done when: one page shows the answer from `/api/health` in the approved colors and typeface.
+- [ ] **4. CI on GitHub.** Tests, linting, types, dependencies (`pip-audit`, `npm audit`) and secrets (`gitleaks`).
+  Done when: a pull request with a failing test, a type error or a fake secret turns red, and `main` refuses it.
+- [ ] **5. Database and migrations.** PostgreSQL in Docker for development, Alembic.
+  Done when: CI builds an empty database from the migrations, goes back, and builds it again.
+- [ ] **6. First deploy.** One Docker image on Render, connected to Neon.
+  Done when: the public address shows the page, says the database answers, and only updates after CI passes.
+
+## Group 2: first feature, Comprar
+
+- [ ] **7. The buying rule.** `rule.py`, no database.
+  Done when: the three examples in `requirements.md` pass, plus a price exactly at the maximum (Buy) and one cent over (Skip).
+- [ ] **8. Matching.** `matching.py`, no database.
+  Done when: at least 40 pairs of real titles give the right answer, with zero wrong matches.
+- [ ] **9. Read DealNews.** Respects robots.txt and waits between pages.
+  Done when: a saved real page gives the right title, price, usual price and end date, and a broken page gives a clear error.
+- [ ] **10. Read Siman and Walmart.** Same rules.
+  Done when: saved real pages give the right prices, and products out of stock are left out.
+- [ ] **11. The search job.** Tables, saving and matching.
+  Done when: tests prove that a failing site keeps its old prices, zero products counts as a failure, and two searches cannot run together.
+- [ ] **12. API.** `POST /search/run`, `GET /finds`, `GET /sources`.
+  Done when: a search without the secret is refused, and `/finds` returns the first example with $119.82 and $52.88.
+- [ ] **13. Comprar screen.** Types generated from the API.
+  Done when: it works at 360 px and on a desktop, and shows loading, waking up, empty and failed states in Spanish.
+- [ ] **14. Schedule.** cron-job.org wakes the search three times a day.
+  Done when: three searches finish in one day with nobody touching anything.
+
+**Checkpoint A, with real data.** Gabriel checks 20 real matches by hand. We continue only if at most 1 is wrong. If nothing is worth buying after 3 days, we stop and look at the sources, not at the screens.
+
+## Group 3: accounts
+
+- [ ] **15. Accounts and sessions.** Tables, Argon2, login and logout, and a command for the first admin.
+  Done when: every endpoint except login and the search trigger answers 401 without a session.
+- [ ] **16. Login screen and lockout.**
+  Done when: the tenth wrong password blocks the account for 15 minutes, and a wrong user and a wrong password look the same.
+- [ ] **17. Cuenta.** Money available and password.
+  Done when: lowering the money to $50 removes everything that costs more from Comprar.
+- [ ] **18. Administrar.** Create, reset, disable, and shared settings.
+  Done when: a seller gets 403 on all of it, and disabling an account ends its session at once.
+
+## Group 4: Precios
+
+- [ ] **19. Typed prices.** Table, `/price-checks`, add and delete.
+  Done when: a price typed by one account changes the answer for another, and nobody can see who typed it.
+- [ ] **20. Precios screen.**
+  Done when: typing a price shows the answer without reloading, and a price that looks too low asks for confirmation.
+- [ ] **21. Fix mistakes.** Correct a weight, reject a match.
+  Done when: a rejected match is still rejected after the next search.
+
+## Group 5: Mis compras
+
+- [ ] **22. Purchases and sales.** Tables and API.
+  Done when: tests with two accounts prove that each endpoint answers 404 for the other one's data.
+- [ ] **23. Mis compras screen.**
+  Done when: a purchase and its sale show expected and real profit, and both can be deleted.
+- [ ] **24. Learn from own sales.**
+  Done when: a seller's last sale price changes the maximum for them and for nobody else.
+
+## Group 6: finish
+
+- [ ] **25. Listing text.** Spanish, editable, copied with one tap.
+  Done when: the pasted text on Marketplace needs no fixes.
+- [ ] **26. Backup.** `make backup` and the steps to restore.
+  Done when: a backup is restored into an empty database and the app works with it.
+- [ ] **27. Full check.** Every box in `requirements.md`, and every risk in `design.md`.
+  Done when: each one has a test or a note saying how it was checked.
+
+**Checkpoint B, with family.** A relative logs in, finds a product, adds a price and records a purchase without help. Whatever confuses them gets fixed before version 1 is called done.
+
+## What only Gabriel can do
+
+| When | What |
+|---|---|
+| Task 1, after its code is pushed | Create the Render web service from this repo |
+| Task 4 | Turn on protection for `main` on GitHub |
+| Before task 6 | Create a Neon database and paste its address into Render's settings |
+| Before task 14 | Create a cron-job.org account |
+
+Passwords, database addresses and secrets go straight into Render. Never in the chat, never in the repo.
