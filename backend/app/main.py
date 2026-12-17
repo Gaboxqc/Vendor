@@ -2,13 +2,15 @@
 
 import logging
 import os
+from collections.abc import Awaitable, Callable
 from pathlib import Path
+from urllib.parse import urlsplit
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, Request, Response
 from fastapi.staticfiles import StaticFiles
 
 from app import db
-from app.api import add_error_handlers, finds, search, sources
+from app.api import add_error_handlers, error, finds, login, search, sources
 
 
 def show_app_messages() -> None:
@@ -25,8 +27,35 @@ def show_app_messages() -> None:
 show_app_messages()
 app = FastAPI(title="Vendor")
 add_error_handlers(app)
-for module in (search, finds, sources):
-    app.include_router(module.router, prefix="/api")
+# Open to anyone: logging in, and the search trigger, which checks its own secret.
+app.include_router(login.public, prefix="/api")
+app.include_router(search.router, prefix="/api")
+# Everything else answers 401 without a live session. New routers go here.
+for router in (login.private, finds.router, sources.router):
+    app.include_router(router, prefix="/api", dependencies=[Depends(login.current_account)])
+
+CHANGES = {"POST", "PUT", "PATCH", "DELETE"}
+
+
+def origin_is_ours(origin: str, host: str | None) -> bool:
+    """True if the page that sent the request came from this server's own address."""
+    return host is not None and urlsplit(origin).netloc == host
+
+
+@app.middleware("http")
+async def refuse_other_sites(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    """Refuse a change sent by a page on another site. Browsers always send Origin with a change
+    from a page; the scheduler sends none, and its secret protects it."""
+    origin = request.headers.get("origin")
+    if (
+        request.method in CHANGES
+        and origin is not None
+        and not origin_is_ours(origin, request.headers.get("host"))
+    ):
+        return error(403, "wrong_origin", "Changes are only accepted from Vendor's own pages.")
+    return await call_next(request)
 
 
 @app.get("/api/health")

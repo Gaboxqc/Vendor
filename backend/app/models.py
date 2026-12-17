@@ -1,7 +1,7 @@
 """Database tables. Every change here needs a migration: `python run.py migration "what changed"`.
 
-Money is NUMERIC, never float. Dates are stored in UTC. Tables for accounts, typed prices and
-purchases arrive with their tasks (15 and later).
+Money is NUMERIC, never float. Dates are stored in UTC. Tables for typed prices and purchases
+arrive with their tasks (19 and later).
 """
 
 from datetime import datetime
@@ -118,3 +118,34 @@ class SourceRun(Base):
     ok: Mapped[bool] = mapped_column(Boolean, default=False)
     count: Mapped[int] = mapped_column(Integer, default=0)
     message: Mapped[str] = mapped_column(Text, default="")
+
+
+class Account(Base):
+    """A seller. The admin creates accounts; the first admin comes from `python run.py admin`.
+    Usernames are kept in lowercase. `money_usd` empty means the seller has not said yet."""
+
+    __tablename__ = "account"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    username: Mapped[str] = mapped_column(String(50), unique=True)
+    password_hash: Mapped[str] = mapped_column(Text)  # Argon2, with its own salt
+    is_admin: Mapped[bool] = mapped_column(Boolean, default=False)
+    disabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    money_usd: Mapped[Decimal | None] = mapped_column(USD)
+    failed_logins: Mapped[int] = mapped_column(Integer, default=0)  # used from task 16
+    locked_until: Mapped[datetime | None] = mapped_column(WHEN)  # used from task 16
+    created: Mapped[datetime] = mapped_column(WHEN)
+
+
+class LoginSession(Base):
+    """A logged-in browser. Only the SHA-256 of its token is kept, so a copy of the database
+    cannot be used to log in."""
+
+    __tablename__ = "session"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    account_id: Mapped[int] = mapped_column(
+        ForeignKey("account.id", ondelete="CASCADE"), index=True
+    )
+    expires: Mapped[datetime] = mapped_column(WHEN)

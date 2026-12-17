@@ -1,0 +1,244 @@
+"""Accounts and sessions (task 15), against the test PostgreSQL. Passwords are made fresh for each
+run: the repo is public."""
+
+import secrets
+from collections.abc import Iterator
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import Engine, func, select, update
+from sqlalchemy.orm import Session
+
+from app import accounts, create_admin, db
+from app.accounts import AccountError, create_account
+from app.api import get_clock, get_engine
+from app.api.login import COOKIE
+from app.main import app
+from app.models import Account, LoginSession
+
+NOW = datetime(2026, 12, 17, 18, tzinfo=UTC)
+PASSWORD = secrets.token_urlsafe(12)
+OPEN = {"/api/login", "/api/search/run", "/api/health"}
+
+
+def at(when: datetime) -> None:
+    app.dependency_overrides[get_clock] = lambda: lambda: when
+
+
+@pytest.fixture
+def client(database: Engine) -> Iterator[TestClient]:
+    """A browser with no session yet. HTTPS, because the session cookie is Secure."""
+    app.dependency_overrides[get_engine] = lambda: database
+    at(NOW)
+    create_account(database, "Ana", PASSWORD, NOW)
+    yield TestClient(app, base_url="https://testserver")
+    app.dependency_overrides.clear()
+
+
+def log_in(client: TestClient, username: str = "ana", password: str = PASSWORD) -> int:
+    response = client.post("/api/login", json={"username": username, "password": password})
+    return int(response.status_code)
+
+
+def private_routes() -> list[tuple[str, str]]:
+    """Every endpoint under /api, read from the API's own schema so a new one cannot be missed."""
+    return sorted(
+        (method.upper(), path)
+        for path, methods in app.openapi()["paths"].items()
+        if path.startswith("/api/") and path not in OPEN
+        for method in methods
+    )
+
+
+def test_there_are_private_routes_to_check() -> None:
+    assert {("GET", "/api/finds"), ("GET", "/api/sources"), ("GET", "/api/me"),
+            ("POST", "/api/logout")} <= set(private_routes())
+
+
+@pytest.mark.parametrize(("method", "path"), private_routes())
+@pytest.mark.parametrize("cookie", [None, "made-up-token"])
+def test_every_endpoint_but_login_and_the_trigger_needs_a_session(
+    client: TestClient, method: str, path: str, cookie: str | None
+) -> None:
+    if cookie:
+        client.cookies.set(COOKIE, cookie)
+
+    response = client.request(method, path.replace("{id}", "1"))
+
+    assert response.status_code == 401
+    assert response.json()["code"] == "not_logged_in"
+
+
+def test_login_gives_a_cookie_scripts_cannot_read(client: TestClient) -> None:
+    response = client.post("/api/login", json={"username": "ana", "password": PASSWORD})
+
+    assert response.status_code == 200
+    assert response.json() == {"username": "ana", "is_admin": False, "money_usd": None}
+    cookie = response.headers["set-cookie"].lower()
+    for part in ("httponly", "secure", "samesite=lax", "path=/", f"max-age={30 * 24 * 3600}"):
+        assert part in cookie
+    assert client.get("/api/me").json()["username"] == "ana"
+
+
+def test_the_database_keeps_only_a_hash_of_the_token(
+    client: TestClient, database: Engine
+) -> None:
+    log_in(client)
+    token = client.cookies[COOKIE]
+
+    with Session(database) as session:
+        stored = session.scalars(select(LoginSession.token_hash)).one()
+    assert stored != token
+    assert stored == accounts.token_hash(token)
+
+
+def test_usernames_ignore_case_and_spaces(client: TestClient) -> None:
+    assert log_in(client, " ANA ") == 200
+
+
+def test_a_wrong_user_and_a_wrong_password_look_the_same(client: TestClient) -> None:
+    wrong_password = client.post("/api/login", json={"username": "ana", "password": "x" * 12})
+    wrong_user = client.post("/api/login", json={"username": "nobody", "password": PASSWORD})
+
+    assert wrong_password.status_code == wrong_user.status_code == 401
+    assert wrong_password.json() == wrong_user.json()
+    assert "set-cookie" not in wrong_password.headers
+
+
+def test_a_disabled_account_cannot_log_in(client: TestClient, database: Engine) -> None:
+    with Session(database) as session:
+        session.execute(update(Account).values(disabled=True))
+        session.commit()
+
+    assert log_in(client) == 401
+
+
+def test_disabling_an_account_ends_its_session_at_once(
+    client: TestClient, database: Engine
+) -> None:
+    log_in(client)
+    assert client.get("/api/me").status_code == 200
+    with Session(database) as session:
+        session.execute(update(Account).values(disabled=True))
+        session.commit()
+
+    assert client.get("/api/me").status_code == 401
+
+
+def test_a_session_lasts_30_days(client: TestClient) -> None:
+    log_in(client)
+
+    at(NOW + timedelta(days=30) - timedelta(seconds=1))
+    assert client.get("/api/me").status_code == 200
+    at(NOW + timedelta(days=30))
+    assert client.get("/api/me").status_code == 401
+
+
+def test_logout_ends_the_session_even_if_the_cookie_comes_back(
+    client: TestClient, database: Engine
+) -> None:
+    log_in(client)
+    token = client.cookies[COOKIE]
+
+    assert client.post("/api/logout").status_code == 204
+
+    client.cookies.set(COOKIE, token)
+    assert client.get("/api/me").status_code == 401
+    with Session(database) as session:
+        assert session.scalar(select(func.count()).select_from(LoginSession)) == 0
+
+
+def test_logging_in_clears_expired_sessions(client: TestClient, database: Engine) -> None:
+    log_in(client)
+    at(NOW + timedelta(days=31))
+
+    log_in(client)
+
+    with Session(database) as session:
+        assert session.scalar(select(func.count()).select_from(LoginSession)) == 1
+
+
+def test_a_change_from_another_site_is_refused(client: TestClient) -> None:
+    response = client.post(
+        "/api/login", json={"username": "ana", "password": PASSWORD},
+        headers={"Origin": "https://evil.example"},
+    )
+
+    assert response.status_code == 403
+    assert response.json()["code"] == "wrong_origin"
+
+
+def test_a_change_from_our_own_page_is_accepted(client: TestClient) -> None:
+    response = client.post(
+        "/api/login", json={"username": "ana", "password": PASSWORD},
+        headers={"Origin": "https://testserver"},
+    )
+
+    assert response.status_code == 200
+
+
+# Creating accounts
+
+
+def test_a_username_can_be_used_only_once(database: Engine) -> None:
+    create_account(database, "luis", PASSWORD, NOW)
+
+    with pytest.raises(AccountError, match="already"):
+        create_account(database, "LUIS", PASSWORD, NOW)
+
+
+@pytest.mark.parametrize("username", ["", "two words", "x" * 51])
+def test_a_bad_username_is_refused(database: Engine, username: str) -> None:
+    with pytest.raises(AccountError, match="username"):
+        create_account(database, username, PASSWORD, NOW)
+
+
+def test_a_short_password_is_refused(database: Engine) -> None:
+    with pytest.raises(AccountError, match="at least 8"):
+        create_account(database, "luis", "1234567", NOW)
+
+
+def test_passwords_are_stored_with_argon2(database: Engine) -> None:
+    create_account(database, "luis", PASSWORD, NOW)
+
+    with Session(database) as session:
+        stored = session.scalars(select(Account.password_hash)).one()
+    assert stored.startswith("$argon2id$")
+    assert PASSWORD not in stored
+
+
+# python run.py admin <username>
+
+
+@pytest.fixture
+def command(database: Engine, monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Runs the admin command against the test database, typing the answers given."""
+    answers: list[str] = []
+    monkeypatch.setattr(db, "engine", lambda: database)
+    monkeypatch.setattr(create_admin, "getpass", lambda prompt: answers.pop(0))
+    return answers
+
+
+def admins(engine: Engine) -> list[str]:
+    with Session(engine) as session:
+        return list(session.scalars(select(Account.username).where(Account.is_admin)))
+
+
+def test_the_command_creates_the_first_admin(command: list[str], database: Engine) -> None:
+    command.extend([PASSWORD, PASSWORD])
+
+    assert create_admin.main(["create_admin", "Gabriel"]) == 0
+
+    assert admins(database) == ["gabriel"]
+    assert accounts.log_in(database, "gabriel", PASSWORD, NOW) is not None
+
+
+def test_the_command_needs_the_same_password_twice(
+    command: list[str], database: Engine
+) -> None:
+    command.extend([PASSWORD, PASSWORD + "x"])
+
+    assert create_admin.main(["create_admin", "gabriel"]) == 1
+
+    assert admins(database) == []

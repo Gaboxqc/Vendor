@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, func, select
 from sqlalchemy.orm import Session
 
+from app.accounts import create_account
 from app.api import get_clock, get_engine, get_readers
 from app.main import app
 from app.models import Deal, Match, Product, ShopItem, SourceRun
@@ -24,11 +25,18 @@ SECRET = secrets.token_urlsafe(16)  # made fresh for each test run
 
 @pytest.fixture
 def client(database: Engine, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+    """A browser logged in as a seller. HTTPS, because the session cookie is Secure."""
     monkeypatch.setenv("SEARCH_SECRET", SECRET)
     app.dependency_overrides[get_engine] = lambda: database
     app.dependency_overrides[get_clock] = lambda: lambda: NOW
     app.dependency_overrides[get_readers] = readers
-    yield TestClient(app)
+    password = secrets.token_urlsafe(12)
+    create_account(database, "seller", password, NOW)
+    browser = TestClient(app, base_url="https://testserver")
+    assert browser.post(
+        "/api/login", json={"username": "seller", "password": password}
+    ).status_code == 200
+    yield browser
     app.dependency_overrides.clear()
 
 

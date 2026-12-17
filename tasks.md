@@ -45,7 +45,7 @@ Status: approved 16 December 2026.
 
 ## Group 3: accounts
 
-- [ ] **15. Accounts and sessions.** Tables, Argon2, login and logout, and a command for the first admin.
+- [x] **15. Accounts and sessions.** Tables, Argon2, login and logout, and a command for the first admin.
   Done when: every endpoint except login and the search trigger answers 401 without a session.
 - [ ] **16. Login screen and lockout.**
   Done when: the tenth wrong password blocks the account for 15 minutes, and a wrong user and a wrong password look the same.

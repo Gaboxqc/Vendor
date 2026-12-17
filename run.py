@@ -8,6 +8,7 @@ Commands:
   test              Run the backend and frontend tests
   types             Regenerate the TypeScript types in frontend/src/api/schema.d.ts from the API
   check             Run everything CI runs: tests, linting, types, migrations, dependencies, secrets
+  admin <username>  Create the first admin account, asking for its password
 """
 
 import os
@@ -237,6 +238,16 @@ def migration() -> int:
     return alembic("revision", "--autogenerate", "-m", name)
 
 
+def admin() -> int:
+    """Create an admin account in the database DATABASE_URL names, after bringing it up to date.
+    The password is asked for, never taken as an argument, so it stays out of the shell history."""
+    if not os.environ.get("DATABASE_URL") and local_databases() != 0:
+        return 1
+    if alembic("upgrade", "head") != 0:
+        return 1
+    return python("app.create_admin", sys.argv[2])
+
+
 def test() -> int:
     backend = python("pytest")
     frontend = npm("test")
@@ -276,12 +287,15 @@ def check() -> int:
     return 0
 
 
-COMMANDS = {"dev": dev, "migration": migration, "test": test, "types": types, "check": check}
+COMMANDS = {
+    "dev": dev, "migration": migration, "test": test, "types": types, "check": check,
+    "admin": admin,
+}
 
 
 def main() -> int:
     command = sys.argv[1] if len(sys.argv) > 1 else ""
-    expected_args = 3 if command == "migration" else 2
+    expected_args = 3 if command in ("migration", "admin") else 2
     if command not in COMMANDS or len(sys.argv) != expected_args:
         print(__doc__)
         return 2

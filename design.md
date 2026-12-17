@@ -64,7 +64,7 @@ Money uses decimals, never floats. Dates are stored in UTC and shown in Managua 
 
 ## API
 
-Everything is JSON under `/api`. Everything except login and the search trigger needs a session.
+Everything is JSON under `/api`. Everything except login, the search trigger and `GET /health` needs a session. `/health` only says whether the API and the database answer, and the wake-up and Render's checks need it open.
 
 | Method and path | Does |
 |---|---|
