@@ -53,7 +53,7 @@ class Deal:
 
 
 def read_deals(reader: PoliteReader) -> list[Deal]:
-    """Every Amazon deal with a price in the feeds, without repeats. Zero deals is a failure."""
+    """Every Amazon deal priced above $0 in the feeds, without repeats. Zero deals is a failure."""
     deals: dict[str, Deal] = {}
     for path in FEEDS:
         for deal in parse_feed(reader.get(path)):
@@ -78,7 +78,9 @@ def parse_feed(text: str) -> list[Deal]:
     for item in channel.findall("item"):
         retailer = (item.findtext("dealnews:retailer", "", NS) or "").strip().lower()
         price_text = (item.findtext("dealnews:price", "", NS) or "").strip()
-        if retailer.startswith("amazon") and price_text:
+        # A free deal is a real deal, but there is nothing to resell, so it is left out like one
+        # without a price. Any other price that is not above zero still means a broken feed.
+        if retailer.startswith("amazon") and price_text and not _is_free(price_text):
             deals.append(_deal(item, price_text))
     return deals
 
@@ -102,6 +104,13 @@ def _deal(item: ET.Element, price_text: str) -> Deal:
         url=url,
         image_url=image_url if image_url.startswith("https://") else None,
     )
+
+
+def _is_free(text: str) -> bool:
+    try:
+        return Decimal(text.replace(",", "")) == 0
+    except InvalidOperation:
+        return False
 
 
 def _money(text: str, title: str) -> Decimal:

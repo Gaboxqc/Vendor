@@ -99,6 +99,12 @@ def test_deals_from_other_shops_and_deals_without_a_price_are_left_out() -> None
     assert [d.title for d in deals] == ["JBL Flip 7 for $99"]
 
 
+def test_a_free_deal_is_left_out_and_the_rest_of_the_feed_is_kept() -> None:
+    # A real feed on 17 December 2026 had an Amazon case for $0 with Prime.
+    deals = parse_feed(feed(item(), item(price="0.00"), item(price="0")))
+    assert [d.title for d in deals] == ["JBL Flip 7 for $99"]
+
+
 def test_a_deal_without_an_end_date_is_kept_with_none() -> None:
     [deal] = parse_feed(feed(item(expires="")))
     assert deal.ends is None
@@ -112,7 +118,7 @@ def test_a_deal_without_an_end_date_is_kept_with_none() -> None:
         ('<?xml version="1.0"?><rss><channel>', "not valid XML"),
         ("", "not valid XML"),
         (feed(item(price="ninety")), "has the price 'ninety'"),
-        (feed(item(price="0.00")), "has the price '0.00'"),
+        (feed(item(price="-5.00")), "has the price '-5.00'"),
         (feed(item(expires="next week")), "has the end date 'next week'"),
         (feed(item(expires="2027-01-01T00:00:00")), "end date without a time zone"),
         (feed(item(posted="")), "has no post date"),
