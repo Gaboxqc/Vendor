@@ -43,6 +43,8 @@ Status: approved 16 December 2026.
 
 **Checkpoint A, with real data.** Gabriel checks 20 real matches by hand. We continue only if at most 1 is wrong. If nothing is worth buying after 3 days, we stop and look at the sources, not at the screens.
 
+  Status, 17 December 2026: 7 of 20 checked, all 7 right (a different color of the same product counts as the same product). One search finds only about 7 matches, so the other 13 are checked as the schedule finds them. Gabriel approved starting Group 3 meanwhile. If 2 of the 20 turn out wrong, we stop and fix matching before going further.
+
 ## Group 3: accounts
 
 - [ ] **15. Accounts and sessions.** Tables, Argon2, login and logout, and a command for the first admin.
