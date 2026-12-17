@@ -14,7 +14,7 @@ Gabriel's PC is Windows and CI is Linux, so every command goes through one Pytho
 |---|---|---|
 | `python run.py dev` | Runs the API, the screens and a local database | 5 |
 | `python run.py check` | Everything CI runs: tests, linting, types, dependencies, secrets | 4 |
-| `python run.py test` | Tests only | 2 |
+| `python run.py test` | Tests only, backend and frontend | 2, 3 |
 | `python run.py types` | Regenerates the TypeScript types from the API | 13 |
 | `python run.py migration "name"` | Creates a database migration | 5 |
 | `python run.py backup` | Saves a copy of the database | 26 |

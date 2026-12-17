@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@import "@fontsource/archivo/300.css";
+@import "@fontsource/archivo/400.css";
+
+/* The approved dark look, from "Screens" in design.md. Only these colors exist. */
+@theme {
+  --color-*: initial;
+  --color-background: #18191c;
+  --color-panel: #212327;
+  --color-line: #34373d;
+  --color-text: #ededea;
+  --color-quiet: #a3a6ad;
+  /* Money earned, and nothing else. */
+  --color-earned: #ffd58a;
+
+  --font-sans: "Archivo", system-ui, sans-serif;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  @apply bg-background text-text font-sans;
+}

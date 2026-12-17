@@ -13,7 +13,7 @@ Status: approved 16 December 2026.
 
 - [x] **2. Backend skeleton.** FastAPI with `GET /api/health`, `pytest`, `ruff`, strict `mypy`.
   Done when: all four run with one command each and pass.
-- [ ] **3. React frontend skeleton.** React with TypeScript on Vite, Tailwind v4, TanStack Query, `vitest`, `oxlint`, and the dark look.
+- [x] **3. React frontend skeleton.** React with TypeScript on Vite, Tailwind v4, TanStack Query, `vitest`, `oxlint`, and the dark look.
   Done when: one page shows the answer from `/api/health` in the approved colors and typeface.
 - [ ] **4. CI on GitHub.** Tests, linting, types, dependencies (`pip-audit`, `npm audit`) and secrets (`gitleaks`).
   Done when: a pull request with a failing test, a type error or a fake secret turns red, and `main` refuses it.

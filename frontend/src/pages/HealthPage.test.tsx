@@ -1,0 +1,46 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { HealthPage } from "./HealthPage";
+
+function renderPage() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <HealthPage />
+    </QueryClientProvider>,
+  );
+}
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe("HealthPage", () => {
+  it("shows the answer from /api/health", async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () => Response.json({ status: "ok" }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    renderPage();
+
+    expect(await screen.findByText("El servidor responde: ok")).toBeDefined();
+    expect(fetchMock).toHaveBeenCalledWith("/api/health");
+  });
+
+  it("says it is asking while it waits", () => {
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>(() => new Promise<Response>(() => {})));
+
+    renderPage();
+
+    expect(screen.getByText("Consultando el servidor…")).toBeDefined();
+  });
+
+  it("says so when the API fails", async () => {
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>(async () => new Response(null, { status: 503 })));
+
+    renderPage();
+
+    expect(await screen.findByText("No se pudo contactar el servidor.")).toBeDefined();
+  });
+});
