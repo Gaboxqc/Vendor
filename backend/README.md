@@ -1,6 +1,6 @@
 # Vendor backend
 
-FastAPI app. Needs Python 3.12 or newer.
+FastAPI app. Needs Python 3.12 or newer. Everything runs on Gabriel's PC (`decisions/010-local-development.md`).
 
 ## Set up once
 

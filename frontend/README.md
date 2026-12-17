@@ -4,6 +4,8 @@ React with TypeScript, built with Vite, styled with Tailwind, data loaded with T
 
 ## Set up once
 
+Install Node.js once, if it is missing: `winget install OpenJS.NodeJS.LTS`, then open a new terminal.
+
 From this `frontend` folder:
 
 ```
