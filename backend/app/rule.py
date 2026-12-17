@@ -16,7 +16,8 @@ MAX_PRICE_AGE = timedelta(days=30)
 
 @dataclass(frozen=True)
 class Settings:
-    """The shared numbers of the rule. Later they come from the `settings` table."""
+    """The shared numbers of the rule. The app reads them from the `settings` table, which the
+    admin edits; these defaults are the numbers confirmed in requirements.md."""
 
     shipping_per_lb: Decimal = Decimal("7")
     phone_shipping: Decimal = Decimal("35")

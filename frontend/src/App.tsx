@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { getMe, logOut, retryWhileWaking } from "./api/client";
+import { AdministrarPage } from "./pages/AdministrarPage";
 import { ComprarPage } from "./pages/ComprarPage";
 import { CuentaPage } from "./pages/CuentaPage";
 import { LoginPage } from "./pages/LoginPage";
@@ -14,10 +15,11 @@ type Props = {
   retryDelayMs?: number;
 };
 
-/** The screens a seller moves between with the header. */
+/** The screens a seller moves between with the header. Administrar is only for the admin. */
 const SCREENS = [
-  { id: "comprar", label: "Comprar" },
-  { id: "cuenta", label: "Cuenta" },
+  { id: "comprar", label: "Comprar", adminOnly: false },
+  { id: "cuenta", label: "Cuenta", adminOnly: false },
+  { id: "administrar", label: "Administrar", adminOnly: true },
 ] as const;
 type Screen = (typeof SCREENS)[number]["id"];
 
@@ -71,12 +73,13 @@ export function App({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) {
     );
   }
   if (me.data === null) return <LoginPage />;
+  const isAdmin = me.data.is_admin;
 
   return (
     <>
       <header className="mx-auto flex max-w-2xl flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-4">
         <nav className="flex gap-2">
-          {SCREENS.map((item) => (
+          {SCREENS.filter((item) => isAdmin || !item.adminOnly).map((item) => (
             <button
               key={item.id}
               type="button"
@@ -105,6 +108,8 @@ export function App({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) {
       )}
       {current === "cuenta" ? (
         <CuentaPage me={me.data} />
+      ) : current === "administrar" && isAdmin ? (
+        <AdministrarPage me={me.data} />
       ) : (
         <ComprarPage
           wakeAfterMs={wakeAfterMs}

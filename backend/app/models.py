@@ -9,6 +9,7 @@ from decimal import Decimal
 
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
     DateTime,
     ForeignKey,
     Index,
@@ -34,6 +35,8 @@ NAMING = {
 
 USD = Numeric(10, 2)
 NIO = Numeric(12, 2)
+SHARE = Numeric(6, 4)  # a fraction: 0.2500 is 25%
+RATE = Numeric(10, 4)  # córdobas per dollar
 WHEN = DateTime(timezone=True)
 
 
@@ -159,3 +162,20 @@ class LoginSession(Base):
         ForeignKey("account.id", ondelete="CASCADE"), index=True
     )
     expires: Mapped[datetime] = mapped_column(WHEN)
+
+
+class RuleSettings(Base):
+    """The shared numbers of the buying rule. Exactly one row, id 1, which the migration adds; only
+    the admin changes it. Shares are fractions: 0.25 is 25%."""
+
+    __tablename__ = "settings"
+    __table_args__ = (CheckConstraint("id = 1", name="one_row"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    shipping_per_lb: Mapped[Decimal] = mapped_column(USD)
+    phone_shipping: Mapped[Decimal] = mapped_column(USD)
+    profit_share: Mapped[Decimal] = mapped_column(SHARE)
+    min_profit: Mapped[Decimal] = mapped_column(USD)
+    under_cheapest: Mapped[Decimal] = mapped_column(SHARE)
+    sale_cost: Mapped[Decimal] = mapped_column(USD)
+    nio_per_usd: Mapped[Decimal] = mapped_column(RATE)

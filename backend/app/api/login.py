@@ -1,5 +1,5 @@
 """`POST /api/login`, `POST /api/logout` and `GET /api/me`. `current_account` is what every private
-endpoint depends on: no live session, no answer but 401."""
+endpoint depends on: no live session, no answer but 401. `current_admin` adds 403 for sellers."""
 
 import re
 from collections.abc import Callable
@@ -38,6 +38,13 @@ def current_account(
     account = accounts.signed_in(engine, vendor_session, clock()) if vendor_session else None
     if account is None:
         raise ApiError(401, "not_logged_in", "Log in first.")
+    return account
+
+
+def current_admin(account: Annotated[SignedIn, Depends(current_account)]) -> SignedIn:
+    """The session's account, if it is the admin. A seller gets 403."""
+    if not account.is_admin:
+        raise ApiError(403, "admin_only", "Only the admin can do this.")
     return account
 
 
