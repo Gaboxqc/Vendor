@@ -30,7 +30,7 @@ Status: approved 16 December 2026.
   Done when: at least 40 pairs of real titles give the right answer, with zero wrong matches.
 - [x] **9. Read DealNews.** Respects robots.txt and waits between pages.
   Done when: a saved real page gives the right title, price, usual price and end date, and a broken page gives a clear error.
-- [ ] **10. Read Siman and Walmart.** Same rules.
+- [x] **10. Read Siman and Walmart.** Same rules.
   Done when: saved real pages give the right prices, and products out of stock are left out.
 - [ ] **11. The search job.** Tables, saving and matching.
   Done when: tests prove that a failing site keeps its old prices, zero products counts as a failure, and two searches cannot run together.

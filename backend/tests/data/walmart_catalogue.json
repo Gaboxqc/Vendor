@@ -1,0 +1,122 @@
+[
+ {
+  "productId": "4100086",
+  "productName": "Celular Tecno Spark 50 8256 5G 4GB RAM 256GB de Almacenamiento",
+  "brand": "OSTER",
+  "link": "https://www.walmart.com.ni/tecno-spark-50-8gb-256gb-2/p",
+  "items": [
+   {
+    "itemId": "114133",
+    "name": "Celular Tecno Spark 50 8256 5G 4GB RAM 256GB de Almacenamiento",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Walmart",
+      "commertialOffer": {
+       "Price": 6229.3,
+       "ListPrice": 8899.0,
+       "AvailableQuantity": 10,
+       "IsAvailable": true
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "productId": "4097403",
+  "productName": "SmartWatch Xiaomi XIA BAND 9 ACT 46 mm bluetooth",
+  "brand": "XIAOMI",
+  "link": "https://www.walmart.com.ni/xiaomi-watch-band9-active-ni5827-2-7/p",
+  "items": [
+   {
+    "itemId": "111622",
+    "name": "SmartWatch Xiaomi XIA BAND 9 ACT 46 mm bluetooth",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Walmart",
+      "commertialOffer": {
+       "Price": 1143.2,
+       "ListPrice": 1429.0,
+       "AvailableQuantity": 10,
+       "IsAvailable": true
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "productId": "4089790",
+  "productName": "Control PlayStation 5 Dualsense original Color Morado Galactico",
+  "brand": "PLAYSTATION",
+  "link": "https://www.walmart.com.ni/accesorios-para-pc-playstation-ps5-dualsense-galactic-purplu-ni3015-2-4/p",
+  "items": [
+   {
+    "itemId": "104133",
+    "name": "Control PlayStation 5 Dualsense original Color Morado Galactico",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Walmart",
+      "commertialOffer": {
+       "Price": 3795.0,
+       "ListPrice": 3795.0,
+       "AvailableQuantity": 1,
+       "IsAvailable": true
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "productId": "4107728",
+  "productName": "Aon Tblta Uchiha Brothers m Mp1008",
+  "brand": "LOGITECH",
+  "link": "https://www.walmart.com.ni/aon-tblta-uchiha-brothers-m-mp1008-ni6364-2-5/p",
+  "items": [
+   {
+    "itemId": "121778",
+    "name": "Aon Tblta Uchiha Brothers M Mp1008",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Walmart",
+      "commertialOffer": {
+       "Price": 0.0,
+       "ListPrice": 0.0,
+       "AvailableQuantity": 0,
+       "IsAvailable": false
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "productId": "4089865",
+  "productName": "Videojuego Nintendo Switch Pokemon Legends Arceus",
+  "brand": "NINTENDO",
+  "link": "https://www.walmart.com.ni/sw-switch-pokemon-legends-arceus-7/p",
+  "items": [
+   {
+    "itemId": "104225",
+    "name": "Videojuego Nintendo Switch Pokemon Legends Arceus",
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Walmart",
+      "commertialOffer": {
+       "Price": 0.0,
+       "ListPrice": 0.0,
+       "AvailableQuantity": 0,
+       "IsAvailable": false
+      }
+     }
+    ]
+   }
+  ]
+ }
+]
