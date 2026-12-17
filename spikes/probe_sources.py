@@ -1,4 +1,4 @@
-"""Can a server read the four sites this project depends on?
+"""Can a server read the three sites this project depends on?
 
 Throwaway experiment, not product code. It reads about ten pages, slowly, and prints what it got.
 Run: python spikes/probe_sources.py
@@ -106,12 +106,6 @@ def catalogue(body, headers):
     return in_stock, f"{len(products)} on this page, range/total {headers.get('resources', 'unknown')}"
 
 
-def ads(body, _):
-    links = set(re.findall(r'href="(?:https://www\.encuentra24\.com)?(/nicaragua-es/[a-z0-9-]+/[^/"?#]+/\d{6,})', body))
-    prices = re.findall(r"C?\$\s?[\d,]{2,}", re.sub(r"<[^>]+>", " ", body))
-    return len(links), f"{len(prices)} prices on the page, first: {prices[:4]}"
-
-
 SHOP = "/api/catalog_system/pub/products/search/?fq=C:/{}/&_from=0&_to=19"
 if __name__ == "__main__":
     probe("DealNews", "https://www.dealnews.com", [
@@ -120,7 +114,6 @@ if __name__ == "__main__":
     ])
     probe("Siman", "https://ni.siman.com", [(n, SHOP.format(s), catalogue) for n, s in (("phones", "35/92"), ("computers", "35/93"), ("audio", "35/94"), ("watches", "35/95"))])
     probe("Walmart", "https://www.walmart.com.ni", [(n, SHOP.format(s), catalogue) for n, s in (("phones", "13/106"), ("audio", "13/107"), ("computers", "13/109"), ("games", "13/110"))])
-    probe("Encuentra24", "https://www.encuentra24.com", [("ads: airpods", "/nicaragua-es/electronica?q=keyword.airpods", ads)])
     print("\nsite | page | status | time | size | found | note")
     for r in rows:
         print(" | ".join(map(str, r)))
