@@ -24,6 +24,7 @@ const charge: Find = {
       seen_on: "2026-12-16",
       url: "https://www.siman.com/ni/jbl-charge-6",
       shop_item_id: 88,
+      mine: false,
     },
     {
       source: "Walmart",
@@ -31,6 +32,7 @@ const charge: Find = {
       seen_on: "2026-12-15",
       url: "https://www.walmart.com.ni/jbl-charge-6",
       shop_item_id: 91,
+      mine: false,
     },
   ],
 };
@@ -53,6 +55,7 @@ const phone: Find = {
       seen_on: "2026-12-16",
       url: "javascript:alert(1)",
       shop_item_id: 95,
+      mine: false,
     },
   ],
 };
@@ -209,6 +212,25 @@ describe("ComprarPage list", () => {
     expect(screen.queryByText("Peso estimado, revísalo en Amazon")).toBeNull();
     expect(screen.getByText("Walmart: C$12,000.00")).toBeDefined();
     expect(screen.queryByRole("link", { name: "Ver en Walmart" })).toBeNull();
+  });
+
+  it("shows a price a seller typed, in Spanish and without a link", async () => {
+    const typed = {
+      source: "other_shop",
+      price_nio: "6400.00",
+      seen_on: "2026-12-17",
+      url: null,
+      shop_item_id: null,
+      typed_price_id: 7,
+      mine: false,
+    };
+    stubApi([Response.json({ items: [{ ...charge, prices: [typed, ...charge.prices] }] })]);
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: /JBL Charge 6/ }));
+
+    expect(screen.getByText("Otra tienda: C$6,400.00")).toBeDefined();
+    expect(screen.queryByRole("link", { name: /other_shop|Otra tienda/ })).toBeNull();
+    expect(screen.getAllByRole("link", { name: /^Ver en / })).toHaveLength(2);
   });
 
   it("does not mark a weight a seller typed as estimated", async () => {

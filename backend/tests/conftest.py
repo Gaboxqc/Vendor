@@ -44,7 +44,8 @@ def engine() -> Iterator[Engine]:
 def database(engine: Engine) -> Iterator[Engine]:
     with engine.begin() as connection:
         connection.execute(
-            text("TRUNCATE product, deal, shop_item, match, source_run, account, session"
+            text("TRUNCATE product, deal, shop_item, match, source_run, account, session,"
+                 " typed_price"
                  " RESTART IDENTITY CASCADE")
         )
         # The settings row stays, back at the numbers the migration gives it.

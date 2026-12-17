@@ -40,6 +40,17 @@ function ProfitBar({ find }: { find: Find }) {
   );
 }
 
+/** Where a seller saw a price they typed. A shop price keeps the shop's own name. */
+const TYPED_PLACES: Record<string, string> = {
+  marketplace: "Marketplace",
+  encuentra24: "Encuentra24",
+  other_shop: "Otra tienda",
+};
+
+function placeName(source: string) {
+  return TYPED_PLACES[source] ?? source;
+}
+
 function ExternalLink({ url, children }: { url: string; children: string }) {
   const safe = safeUrl(url);
   if (safe === null) return null;
@@ -125,14 +136,16 @@ export function FindRow({ find }: { find: Find }) {
           <ul>
             {find.prices.map((price) => (
               <li
-                key={price.shop_item_id}
+                key={price.shop_item_id ?? `typed-${price.typed_price_id}`}
                 className="flex flex-wrap items-center justify-between gap-x-4 border-b border-line"
               >
                 <span className="py-2">
-                  {price.source}: {nio(price.price_nio)}
+                  {placeName(price.source)}: {nio(price.price_nio)}
                   <span className="text-quiet"> · {day(price.seen_on)}</span>
                 </span>
-                <ExternalLink url={price.url}>{`Ver en ${price.source}`}</ExternalLink>
+                {price.url && (
+                  <ExternalLink url={price.url}>{`Ver en ${price.source}`}</ExternalLink>
+                )}
               </li>
             ))}
           </ul>

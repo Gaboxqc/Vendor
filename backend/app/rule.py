@@ -7,7 +7,7 @@ where only the results are rounded to cents.
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, timedelta
-from decimal import ROUND_FLOOR, ROUND_HALF_UP, Decimal
+from decimal import ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_UP, Decimal
 from enum import StrEnum
 
 CENT = Decimal("0.01")
@@ -94,3 +94,26 @@ def decide(
         sell_nio=sell_nio.quantize(CENT, ROUND_HALF_UP),
         profit_usd=profit_usd,
     )
+
+
+def price_needed(
+    amazon_usd: Decimal,
+    weight_lb: Decimal,
+    is_phone: bool,
+    settings: Settings = DEFAULT_SETTINGS,
+) -> Decimal:
+    """The lowest local price in córdobas, to the cent, that makes this product a Buy. It is
+    `decide` worked backwards: the selling price must cover both the share and the minimum."""
+    cost = amazon_usd + shipping(weight_lb, is_phone, settings)
+    sell_usd = max(
+        cost * (1 + settings.profit_share) + settings.sale_cost,
+        cost + settings.sale_cost + settings.min_profit,
+    )
+    needed = (sell_usd * settings.nio_per_usd / (1 - settings.under_cheapest)).quantize(
+        CENT, ROUND_CEILING
+    )
+    # Rounded up, so it is always enough; the check guards the last digit of a long division.
+    while decide(amazon_usd, weight_lb, is_phone, [LocalPrice(needed, date.min)], date.min,
+                 settings).verdict is not Verdict.BUY:
+        needed += CENT
+    return needed

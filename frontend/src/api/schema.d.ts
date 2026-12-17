@@ -110,6 +110,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/price-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Price Checks
+         * @description Up to 20 prices to look up, best chance first: the lowest price needed compared with the
+         *     Amazon price, so the easiest one to find comes first.
+         */
+        get: operations["get_price_checks_api_price_checks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/products/{product_id}/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Price
+         * @description Add a local price seen today for a product with a live deal, and answer again with it.
+         */
+        post: operations["post_price_api_products__product_id__prices_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/prices/{price_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Price
+         * @description Delete a price you typed. Another seller's price answers 404, as if it did not exist.
+         */
+        delete: operations["delete_price_api_prices__price_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sources": {
         parameters: {
             query?: never;
@@ -250,6 +311,28 @@ export interface components {
             /** Items */
             items: components["schemas"]["AccountRow"][];
         };
+        /** Added */
+        Added: {
+            price: components["schemas"]["Price"];
+            answer: components["schemas"]["Answer"];
+        };
+        /**
+         * Answer
+         * @description The rule's answer for the product with every price that counts now. `verdict` is buy,
+         *     skip or price_needed, or weight_needed while nobody has given its weight.
+         */
+        Answer: {
+            /** Verdict */
+            verdict: string;
+            /** Shipping Usd */
+            shipping_usd: string | null;
+            /** Max Usd */
+            max_usd: string | null;
+            /** Sell Nio */
+            sell_nio: string | null;
+            /** Profit Usd */
+            profit_usd: string | null;
+        };
         /** Credentials */
         Credentials: {
             /** Username */
@@ -325,7 +408,31 @@ export interface components {
             /** Password */
             password: string;
         };
-        /** Price */
+        /**
+         * NewPrice
+         * @description A price in córdobas, as text, for a new product. `confirm` sends one that looks too low.
+         */
+        NewPrice: {
+            /** Price Nio */
+            price_nio: string;
+            /**
+             * Where
+             * @enum {string}
+             */
+            where: "marketplace" | "encuentra24" | "other_shop";
+            /**
+             * Confirm
+             * @default false
+             */
+            confirm: boolean;
+        };
+        /**
+         * Price
+         * @description A local price that counts. From a shop, it has the shop's name, a link and `shop_item_id`.
+         *     Typed by a seller, `source` says where it was seen (marketplace, encuentra24 or other_shop)
+         *     and it has `typed_price_id` instead; `mine` is true only for the seller who typed it. Nothing
+         *     says who typed it.
+         */
         Price: {
             /** Source */
             source: string;
@@ -337,9 +444,46 @@ export interface components {
              */
             seen_on: string;
             /** Url */
-            url: string;
+            url?: string | null;
             /** Shop Item Id */
-            shop_item_id: number;
+            shop_item_id?: number | null;
+            /** Typed Price Id */
+            typed_price_id?: number | null;
+            /**
+             * Mine
+             * @default false
+             */
+            mine: boolean;
+        };
+        /**
+         * PriceCheck
+         * @description A product with a live deal and no local price that counts. `needed_nio` is the lowest
+         *     local price that would make it a Buy.
+         */
+        PriceCheck: {
+            /** Product Id */
+            product_id: number;
+            /** Name */
+            name: string;
+            /** Amazon Usd */
+            amazon_usd: string;
+            /** Shipping Usd */
+            shipping_usd: string;
+            /** Weight Lb */
+            weight_lb: string | null;
+            /** Weight Source */
+            weight_source: string | null;
+            /** Needed Nio */
+            needed_nio: string;
+            /** Deal Url */
+            deal_url: string;
+            /** Search Url */
+            search_url: string;
+        };
+        /** PriceChecks */
+        PriceChecks: {
+            /** Items */
+            items: components["schemas"]["PriceCheck"][];
         };
         /** Run */
         Run: {
@@ -615,6 +759,105 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Finds"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_price_checks_api_price_checks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                vendor_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceChecks"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_price_api_products__product_id__prices_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: number;
+            };
+            cookie?: {
+                vendor_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPrice"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Added"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_price_api_prices__price_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                price_id: number;
+            };
+            cookie?: {
+                vendor_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
