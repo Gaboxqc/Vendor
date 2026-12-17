@@ -132,8 +132,10 @@ class Account(Base):
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False)
     disabled: Mapped[bool] = mapped_column(Boolean, default=False)
     money_usd: Mapped[Decimal | None] = mapped_column(USD)
-    failed_logins: Mapped[int] = mapped_column(Integer, default=0)  # used from task 16
-    locked_until: Mapped[datetime | None] = mapped_column(WHEN)  # used from task 16
+    # The lockout: wrong passwords since `first_failed_at`, and the end of a lock.
+    failed_logins: Mapped[int] = mapped_column(Integer, default=0)
+    first_failed_at: Mapped[datetime | None] = mapped_column(WHEN)
+    locked_until: Mapped[datetime | None] = mapped_column(WHEN)
     created: Mapped[datetime] = mapped_column(WHEN)
 
 

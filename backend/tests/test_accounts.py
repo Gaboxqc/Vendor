@@ -3,6 +3,7 @@ run: the repo is public."""
 
 import secrets
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -176,6 +177,93 @@ def test_a_change_from_our_own_page_is_accepted(client: TestClient) -> None:
     )
 
     assert response.status_code == 200
+
+
+# Lockout (task 16)
+
+WRONG = "x" * 12
+
+
+def fail(client: TestClient, times: int, username: str = "ana") -> None:
+    for _ in range(times):
+        assert log_in(client, username, WRONG) == 401
+
+
+def test_nine_wrong_passwords_do_not_lock_the_account(client: TestClient) -> None:
+    fail(client, 9)
+
+    assert log_in(client) == 200
+
+
+def test_the_tenth_wrong_password_locks_the_account_for_15_minutes(client: TestClient) -> None:
+    fail(client, 10)
+
+    at(NOW + timedelta(minutes=15) - timedelta(seconds=1))
+    assert log_in(client) == 401
+    at(NOW + timedelta(minutes=15))
+    assert log_in(client) == 200
+
+
+def test_tries_during_a_lock_do_not_make_it_longer(client: TestClient) -> None:
+    fail(client, 10)
+    at(NOW + timedelta(minutes=14))
+    fail(client, 10)
+
+    at(NOW + timedelta(minutes=15))
+    assert log_in(client) == 200
+
+
+def test_wrong_passwords_older_than_15_minutes_do_not_count(client: TestClient) -> None:
+    fail(client, 9)
+    at(NOW + timedelta(minutes=15))
+    fail(client, 9)
+
+    assert log_in(client) == 200
+
+
+def test_a_right_password_starts_the_count_again(client: TestClient) -> None:
+    fail(client, 9)
+    assert log_in(client) == 200
+    fail(client, 9)
+
+    assert log_in(client) == 200
+
+
+def test_after_a_lock_ends_the_count_starts_again(client: TestClient) -> None:
+    fail(client, 10)
+    at(NOW + timedelta(minutes=15))
+    fail(client, 9)
+
+    assert log_in(client) == 200
+
+
+def test_a_lock_touches_only_its_own_account(client: TestClient, database: Engine) -> None:
+    create_account(database, "luis", PASSWORD, NOW)
+    fail(client, 10)
+
+    assert log_in(client, "luis") == 200
+
+
+def test_a_locked_account_looks_like_a_wrong_password(client: TestClient) -> None:
+    fail(client, 10)
+
+    locked = client.post("/api/login", json={"username": "ana", "password": PASSWORD})
+    wrong_password = client.post("/api/login", json={"username": "ana", "password": WRONG})
+    wrong_user = client.post("/api/login", json={"username": "nobody", "password": PASSWORD})
+
+    assert locked.status_code == wrong_password.status_code == wrong_user.status_code == 401
+    assert locked.json() == wrong_password.json() == wrong_user.json()
+    assert "set-cookie" not in locked.headers
+
+
+def test_guesses_sent_together_are_all_counted(database: Engine) -> None:
+    create_account(database, "ana", PASSWORD, NOW)
+
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        tries = list(pool.map(lambda _: accounts.log_in(database, "ana", WRONG, NOW), range(10)))
+
+    assert tries == [None] * 10
+    assert accounts.log_in(database, "ana", PASSWORD, NOW) is None
 
 
 # Creating accounts

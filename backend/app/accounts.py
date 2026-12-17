@@ -1,6 +1,7 @@
 """Accounts, passwords and login sessions. Passwords are hashed with Argon2. The browser holds a
 random token; the database keeps only its SHA-256, so a copy of the database cannot log anyone in.
 Sessions live in the database so that disabling an account ends its access at once (decision 006).
+Ten wrong passwords within 15 minutes lock the account for 15 minutes (decision 019).
 """
 
 import hashlib
@@ -19,6 +20,9 @@ from app.models import Account, LoginSession
 
 SESSION_LIFE = timedelta(days=30)
 MIN_PASSWORD = 8
+LOCK_AFTER = 10  # wrong passwords
+LOCK_WINDOW = timedelta(minutes=15)  # counted within this long from the first of them
+LOCK_TIME = timedelta(minutes=15)
 USERNAME = re.compile(r"[a-z0-9._-]{1,50}")
 
 _hasher = PasswordHasher()
@@ -82,17 +86,29 @@ def create_account(
 
 
 def log_in(engine: Engine, username: str, password: str, now: datetime) -> str | None:
-    """Start a session and return its token, or None for a wrong user, a wrong password or a
-    disabled account, all alike. Expired sessions are cleared on the way."""
+    """Start a session and return its token, or None for a wrong user, a wrong password, a locked
+    account or a disabled one, all alike and after the same work. Expired sessions are cleared on
+    the way."""
     with Session(engine) as session:
+        # The row stays locked until commit, so guesses sent together are all counted.
         account = session.scalars(
-            select(Account).where(Account.username == clean_username(username))
+            select(Account).where(Account.username == clean_username(username)).with_for_update()
         ).first()
         if account is None:
             password_is_right(_NOBODY, password)
             return None
-        if not password_is_right(account.password_hash, password) or account.disabled:
+        right = password_is_right(account.password_hash, password)
+        if account.locked_until is not None and account.locked_until > now:
+            return None  # even the right password; tries during a lock do not make it longer
+        if not right:
+            _count_failure(account, now)
+            session.commit()
             return None
+        if account.disabled:
+            return None
+        account.failed_logins = 0
+        account.first_failed_at = None
+        account.locked_until = None
         if _hasher.check_needs_rehash(account.password_hash):
             account.password_hash = _hasher.hash(password)
         session.execute(delete(LoginSession).where(LoginSession.expires <= now))
@@ -101,6 +117,18 @@ def log_in(engine: Engine, username: str, password: str, now: datetime) -> str |
                                  expires=now + SESSION_LIFE))
         session.commit()
         return token
+
+
+def _count_failure(account: Account, now: datetime) -> None:
+    """Count a wrong password. Failures older than LOCK_WINDOW start a new count."""
+    if account.first_failed_at is None or now - account.first_failed_at >= LOCK_WINDOW:
+        account.failed_logins = 0
+        account.first_failed_at = now
+    account.failed_logins += 1
+    if account.failed_logins >= LOCK_AFTER:
+        account.locked_until = now + LOCK_TIME
+        account.failed_logins = 0
+        account.first_failed_at = None
 
 
 def log_out(engine: Engine, token: str) -> None:

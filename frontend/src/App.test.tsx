@@ -1,0 +1,141 @@
+import { QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Me } from "./api/client";
+import { App } from "./App";
+import { makeQueryClient } from "./queryClient";
+
+const ana: Me = { username: "ana", is_admin: false, money_usd: null };
+const loggedOut = () =>
+  Response.json({ code: "not_logged_in", message: "Log in first." }, { status: 401 });
+const wrongLogin = () =>
+  Response.json(
+    { code: "wrong_login", message: "The username or the password is wrong." },
+    { status: 401 },
+  );
+
+type Route = (init: RequestInit | undefined) => Response | Promise<Response>;
+
+/** A fake API: one handler per "METHOD /path". Unknown requests fail the test. */
+function stubApi(routes: Record<string, Route>) {
+  const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+    const key = `${init?.method ?? "GET"} ${String(input)}`;
+    const route = routes[key];
+    if (!route) throw new Error(`unexpected request ${key}`);
+    return route(init);
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+const empty: Record<string, Route> = {
+  "GET /api/finds": () => Response.json({ items: [] }),
+  "GET /api/sources": () => Response.json({ sites: [] }),
+};
+
+function renderApp() {
+  render(
+    <QueryClientProvider client={makeQueryClient()}>
+      <App retryDelayMs={1} />
+    </QueryClientProvider>,
+  );
+}
+
+async function typeLogin(username: string, password: string) {
+  fireEvent.change(await screen.findByLabelText("Usuario"), { target: { value: username } });
+  fireEvent.change(screen.getByLabelText("Contraseña"), { target: { value: password } });
+  fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
+}
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe("App", () => {
+  it("shows the login screen with no session", async () => {
+    stubApi({ "GET /api/me": loggedOut });
+    renderApp();
+    expect(await screen.findByRole("button", { name: "Entrar" })).toBeDefined();
+    expect(screen.queryByText("Comprar")).toBeNull();
+  });
+
+  it("opens Comprar with a live session", async () => {
+    stubApi({ ...empty, "GET /api/me": () => Response.json(ana) });
+    renderApp();
+    expect(await screen.findByRole("heading", { name: "Comprar" })).toBeDefined();
+    expect(screen.getByText("ana")).toBeDefined();
+  });
+
+  it("logs in and opens Comprar", async () => {
+    const fetchMock = stubApi({
+      ...empty,
+      "GET /api/me": loggedOut,
+      "POST /api/login": () => Response.json(ana),
+    });
+    renderApp();
+    await typeLogin("Ana", "a good password");
+
+    expect(await screen.findByRole("heading", { name: "Comprar" })).toBeDefined();
+    const login = fetchMock.mock.calls.find(([, init]) => init?.method === "POST");
+    expect(JSON.parse(String(login?.[1]?.body))).toEqual({
+      username: "Ana",
+      password: "a good password",
+    });
+  });
+
+  it("says the same thing for a wrong login and a locked account, and clears the password", async () => {
+    stubApi({ "GET /api/me": loggedOut, "POST /api/login": wrongLogin });
+    renderApp();
+    await typeLogin("ana", "wrong password");
+
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "El usuario o la contraseña no son correctos. Después de 10 intentos fallidos, la cuenta se bloquea 15 minutos.",
+    );
+    expect((screen.getByLabelText("Contraseña") as HTMLInputElement).value).toBe("");
+    expect((screen.getByLabelText("Usuario") as HTMLInputElement).value).toBe("ana");
+  });
+
+  it("says when the server cannot be reached while logging in", async () => {
+    stubApi({
+      "GET /api/me": loggedOut,
+      "POST /api/login": () => {
+        throw new TypeError("Failed to fetch");
+      },
+    });
+    renderApp();
+    await typeLogin("ana", "a good password");
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "No se pudo contactar el servidor. Revisa tu conexión e inténtalo de nuevo.",
+    );
+  });
+
+  it("logs out with Salir", async () => {
+    const fetchMock = stubApi({
+      ...empty,
+      "GET /api/me": () => Response.json(ana),
+      "POST /api/logout": () => new Response(null, { status: 204 }),
+    });
+    renderApp();
+    fireEvent.click(await screen.findByRole("button", { name: "Salir" }));
+
+    expect(await screen.findByRole("button", { name: "Entrar" })).toBeDefined();
+    expect(fetchMock.mock.calls.some(([url]) => url === "/api/logout")).toBe(true);
+  });
+
+  it("goes back to the login screen when the session ends", async () => {
+    stubApi({ ...empty, "GET /api/me": () => Response.json(ana), "GET /api/finds": loggedOut });
+    renderApp();
+    expect(await screen.findByRole("button", { name: "Entrar" })).toBeDefined();
+  });
+
+  it("waits for a sleeping server before asking for a login", async () => {
+    let calls = 0;
+    stubApi({
+      "GET /api/me": () => (++calls < 3 ? new Response("waking", { status: 503 }) : loggedOut()),
+    });
+    renderApp();
+    expect(await screen.findByRole("button", { name: "Entrar" })).toBeDefined();
+    expect(calls).toBe(3);
+  });
+});

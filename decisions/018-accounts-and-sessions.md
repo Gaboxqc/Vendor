@@ -10,4 +10,4 @@ Private endpoints are protected where their routers are added in `app/main.py`, 
 
 Any POST, PUT, PATCH or DELETE whose `Origin` header names another site gets 403. A request with no `Origin` passes: browsers always send one with a change from a page, and the scheduler sends none.
 
-The first admin comes from `python run.py admin <username>`, which asks for the password twice without showing it. The lockout columns, `failed_logins` and `locked_until`, are created now and used from task 16.
+The first admin comes from `python run.py admin <username>`, which asks for the password twice without showing it. The lockout columns, `failed_logins` and `locked_until`, are created now and used from task 16 (decision 019).
