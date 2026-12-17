@@ -2,14 +2,17 @@
 
 import os
 from collections.abc import Iterator
+from dataclasses import asdict
 from pathlib import Path
 
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import Engine, text
+from sqlalchemy import Engine, text, update
 
 from app import db
+from app.models import RuleSettings
+from app.rule import DEFAULT_SETTINGS
 
 BACKEND = Path(__file__).parent.parent
 
@@ -43,5 +46,9 @@ def database(engine: Engine) -> Iterator[Engine]:
         connection.execute(
             text("TRUNCATE product, deal, shop_item, match, source_run, account, session"
                  " RESTART IDENTITY CASCADE")
+        )
+        # The settings row stays, back at the numbers the migration gives it.
+        connection.execute(
+            update(RuleSettings).where(RuleSettings.id == 1).values(**asdict(DEFAULT_SETTINGS))
         )
     yield engine

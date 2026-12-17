@@ -127,6 +127,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Accounts
+         * @description Every account, by name.
+         */
+        get: operations["get_accounts_api_accounts_get"];
+        put?: never;
+        /**
+         * Post Account
+         * @description Create a seller with a first password, which the admin gives them. Starts with $100.
+         */
+        post: operations["post_account_api_accounts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/accounts/{account_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Patch Account
+         * @description Reset a password, disable or enable an account. Either ends its sessions at once, except
+         *     enabling. Not on the admin's own account: their password is in Cuenta, and disabling it would
+         *     leave nobody to enable it.
+         */
+        patch: operations["patch_account_api_accounts__account_id__patch"];
+        trace?: never;
+    };
+    "/api/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Settings
+         * @description The numbers the buying rule uses now. Everyone with a session can read them.
+         */
+        get: operations["get_settings_api_settings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Patch Settings
+         * @description Change some of the shared settings. Comprar uses them from its next load, for everyone.
+         */
+        patch: operations["patch_settings_api_settings_patch"];
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -151,6 +221,35 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AccountChange
+         * @description Either or both: a new password, or disabled true or false.
+         */
+        AccountChange: {
+            /** Password */
+            password?: string | null;
+            /** Disabled */
+            disabled?: boolean | null;
+        };
+        /**
+         * AccountRow
+         * @description An account in the admin's list. Never its money: that is the seller's business.
+         */
+        AccountRow: {
+            /** Id */
+            id: number;
+            /** Username */
+            username: string;
+            /** Is Admin */
+            is_admin: boolean;
+            /** Disabled */
+            disabled: boolean;
+        };
+        /** Accounts */
+        Accounts: {
+            /** Items */
+            items: components["schemas"]["AccountRow"][];
+        };
         /** Credentials */
         Credentials: {
             /** Username */
@@ -219,6 +318,13 @@ export interface components {
             /** New Password */
             new_password?: string | null;
         };
+        /** NewAccount */
+        NewAccount: {
+            /** Username */
+            username: string;
+            /** Password */
+            password: string;
+        };
         /** Price */
         Price: {
             /** Source */
@@ -255,6 +361,46 @@ export interface components {
         SearchStarted: {
             /** Started */
             started: boolean;
+        };
+        /**
+         * SettingsChange
+         * @description Only the settings to change.
+         */
+        SettingsChange: {
+            /** Shipping Per Lb Usd */
+            shipping_per_lb_usd?: string | null;
+            /** Phone Shipping Usd */
+            phone_shipping_usd?: string | null;
+            /** Profit Percent */
+            profit_percent?: string | null;
+            /** Min Profit Usd */
+            min_profit_usd?: string | null;
+            /** Under Cheapest Percent */
+            under_cheapest_percent?: string | null;
+            /** Sale Cost Usd */
+            sale_cost_usd?: string | null;
+            /** Nio Per Usd */
+            nio_per_usd?: string | null;
+        };
+        /**
+         * SharedSettings
+         * @description The rule's numbers as text, as JSON carries money. Shares are percentages: "25.00".
+         */
+        SharedSettings: {
+            /** Shipping Per Lb Usd */
+            shipping_per_lb_usd: string;
+            /** Phone Shipping Usd */
+            phone_shipping_usd: string;
+            /** Profit Percent */
+            profit_percent: string;
+            /** Min Profit Usd */
+            min_profit_usd: string;
+            /** Under Cheapest Percent */
+            under_cheapest_percent: string;
+            /** Sale Cost Usd */
+            sale_cost_usd: string;
+            /** Nio Per Usd */
+            nio_per_usd: string;
         };
         /** Site */
         Site: {
@@ -499,6 +645,175 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Sources"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_accounts_api_accounts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                vendor_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accounts"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_account_api_accounts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                vendor_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewAccount"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountRow"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_account_api_accounts__account_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: number;
+            };
+            cookie?: {
+                vendor_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountRow"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_settings_api_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                vendor_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedSettings"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_settings_api_settings_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                vendor_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingsChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedSettings"];
                 };
             };
             /** @description Validation Error */

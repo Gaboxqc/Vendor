@@ -187,6 +187,41 @@ describe("App", () => {
     expect(comprar.getAttribute("aria-current")).toBeNull();
   });
 
+  it("shows Administrar only to the admin", async () => {
+    stubApi({ ...empty, "GET /vendor/api/me": () => Response.json(ana) });
+    renderApp();
+    expect(await screen.findByRole("button", { name: "Cuenta" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Administrar" })).toBeNull();
+  });
+
+  it("opens Administrar for the admin", async () => {
+    const gabriel: Me = { username: "Gabriel", is_admin: true, money_usd: "100.00" };
+    stubApi({
+      ...empty,
+      "GET /vendor/api/me": () => Response.json(gabriel),
+      "GET /vendor/api/accounts": () =>
+        Response.json({
+          items: [{ id: 1, username: "Gabriel", is_admin: true, disabled: false }],
+        }),
+      "GET /vendor/api/settings": () =>
+        Response.json({
+          shipping_per_lb_usd: "7.00",
+          phone_shipping_usd: "35.00",
+          profit_percent: "25.00",
+          min_profit_usd: "15.00",
+          under_cheapest_percent: "8.00",
+          sale_cost_usd: "3.00",
+          nio_per_usd: "36.6243",
+        }),
+    });
+    renderApp();
+    fireEvent.click(await screen.findByRole("button", { name: "Administrar" }));
+
+    expect(await screen.findByRole("heading", { name: "Administrar" })).toBeDefined();
+    expect(await screen.findByText("Tú, administrador")).toBeDefined();
+    expect(await screen.findByDisplayValue("36.6243")).toBeDefined();
+  });
+
   it("waits for a sleeping server before asking for a login", async () => {
     let calls = 0;
     stubApi({

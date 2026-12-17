@@ -1,6 +1,12 @@
 import type { components } from "./schema";
 
 // Types come from the API's schema (decision 007). Run `python run.py types` after changing the API.
+export type AccountChange = components["schemas"]["AccountChange"];
+export type AccountRow = components["schemas"]["AccountRow"];
+export type Accounts = components["schemas"]["Accounts"];
+export type NewAccount = components["schemas"]["NewAccount"];
+export type SharedSettings = components["schemas"]["SharedSettings"];
+export type SettingsChange = components["schemas"]["SettingsChange"];
 export type Find = components["schemas"]["Find"];
 export type Finds = components["schemas"]["Finds"];
 export type Me = components["schemas"]["Me"];
@@ -85,6 +91,26 @@ export async function logIn(username: string, password: string): Promise<Me> {
 /** Change your own money, password, or both. Returns the account as it is now. */
 export async function changeMe(change: MeChange): Promise<Me> {
   return (await (await request("PATCH", api("me"), change)).json()) as Me;
+}
+
+/** Administrar, admin only: every account, by name, without its money. */
+export const getAccounts = () => getJson<Accounts>(api("accounts"));
+
+/** Administrar: create a seller with a first password. */
+export async function createAccount(account: NewAccount): Promise<AccountRow> {
+  return (await (await request("POST", api("accounts"), account)).json()) as AccountRow;
+}
+
+/** Administrar: reset a password, disable or enable an account. */
+export async function changeAccount(id: number, change: AccountChange): Promise<AccountRow> {
+  return (await (await request("PATCH", api(`accounts/${id}`), change)).json()) as AccountRow;
+}
+
+/** The shared numbers of the buying rule. Everyone reads them; only the admin changes them. */
+export const getSettings = () => getJson<SharedSettings>(api("settings"));
+
+export async function changeSettings(change: SettingsChange): Promise<SharedSettings> {
+  return (await (await request("PATCH", api("settings"), change)).json()) as SharedSettings;
 }
 
 /** End this browser's session. Already logged out counts as done. */

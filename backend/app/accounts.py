@@ -36,6 +36,18 @@ class AccountError(ValueError):
     """A username or password that cannot be used."""
 
 
+class BadUsername(AccountError):
+    """A username with characters or a length that cannot be used."""
+
+
+class UsernameTaken(AccountError):
+    """Another account already has this name, perhaps with other capitals."""
+
+
+class PasswordTooShort(AccountError):
+    """A password with fewer than MIN_PASSWORD characters."""
+
+
 @dataclass(frozen=True)
 class SignedIn:
     """The account of the session that made the request. Never taken from the request itself."""
@@ -58,7 +70,7 @@ def _named(name: str) -> ColumnElement[bool]:
 
 def hash_password(password: str) -> str:
     if len(password) < MIN_PASSWORD:
-        raise AccountError(f"The password needs at least {MIN_PASSWORD} characters.")
+        raise PasswordTooShort(f"The password needs at least {MIN_PASSWORD} characters.")
     return _hasher.hash(password)
 
 
@@ -79,13 +91,13 @@ def create_account(
     """Add an account and return its id."""
     name = clean_username(username)
     if not USERNAME.fullmatch(name.lower()):
-        raise AccountError(
+        raise BadUsername(
             "The username needs 1 to 50 letters, digits, dots, dashes or underscores."
         )
     password_hash = hash_password(password)
     with Session(engine) as session:
         if session.scalar(select(Account.id).where(_named(name))) is not None:
-            raise AccountError(f"There is already an account called {name}.")
+            raise UsernameTaken(f"There is already an account called {name}.")
         account = Account(username=name, password_hash=password_hash, is_admin=is_admin,
                           disabled=False, money_usd=START_MONEY, failed_logins=0, created=now)
         session.add(account)
@@ -192,3 +204,47 @@ def change_password(
                                        LoginSession.token_hash != token_hash(keep_token))
         )
         session.commit()
+
+
+@dataclass(frozen=True)
+class Listed:
+    """An account as the admin sees it in the list: never its money."""
+
+    id: int
+    username: str
+    is_admin: bool
+    disabled: bool
+
+
+def list_accounts(engine: Engine) -> list[Listed]:
+    """Every account, by name, for the admin."""
+    with Session(engine) as session:
+        return [
+            Listed(id=a.id, username=a.username, is_admin=a.is_admin, disabled=a.disabled)
+            for a in session.scalars(select(Account).order_by(func.lower(Account.username)))
+        ]
+
+
+def admin_change(
+    engine: Engine, account_id: int, password: str | None = None, disabled: bool | None = None
+) -> Listed | None:
+    """The admin resets a password, disables or enables an account, or both. A new password or
+    a disable deletes every session of the account at once; a new password also lifts a lockout,
+    so a seller who forgot it can log in with the new one. None if there is no such account."""
+    password_hash = hash_password(password) if password is not None else None
+    with Session(engine) as session:
+        account = session.get(Account, account_id, with_for_update=True)
+        if account is None:
+            return None
+        if password_hash is not None:
+            account.password_hash = password_hash
+            account.failed_logins = 0
+            account.first_failed_at = None
+            account.locked_until = None
+        if disabled is not None:
+            account.disabled = disabled
+        if password_hash is not None or disabled:
+            session.execute(delete(LoginSession).where(LoginSession.account_id == account_id))
+        session.commit()
+        return Listed(id=account.id, username=account.username, is_admin=account.is_admin,
+                      disabled=account.disabled)

@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from sqlalchemy import Engine, or_, select
 from sqlalchemy.orm import Session
 
-from app import rule, weights
+from app import rule, settings, weights
 from app.accounts import SignedIn
 from app.api import MANAGUA, get_clock, get_engine
 from app.api.login import current_account
@@ -68,7 +68,8 @@ def weight_of(product: Product) -> tuple[Decimal | None, str | None]:
 
 def find_products(session: Session, now: datetime, money_usd: Decimal) -> list[Find]:
     """What is worth buying now with `money_usd` to spend: Amazon price plus shipping at most
-    that."""
+    that. The rule uses the shared settings as they are now."""
+    shared = settings.load(session)
     today = managua_date(now)
     deals: dict[int, Deal] = {}
     for deal in session.scalars(
@@ -104,7 +105,7 @@ def find_products(session: Session, now: datetime, money_usd: Decimal) -> list[F
         deal = deals[product.id]
         local = [rule.LocalPrice(Decimal(p.price_nio), p.seen_on) for p in prices[product.id]]
         answer = rule.decide(
-            deal.price_usd, weight or Decimal(0), product.is_phone, local, today
+            deal.price_usd, weight or Decimal(0), product.is_phone, local, today, shared
         )
         if (
             answer.verdict is not rule.Verdict.BUY

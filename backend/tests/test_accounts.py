@@ -1,6 +1,7 @@
 """Accounts and sessions (task 15), against the test PostgreSQL. Passwords are made fresh for each
 run: the repo is public."""
 
+import re
 import secrets
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -67,7 +68,7 @@ def test_every_endpoint_but_login_and_the_trigger_needs_a_session(
     if cookie:
         client.cookies.set(COOKIE, cookie)
 
-    response = client.request(method, path.replace("{id}", "1"))
+    response = client.request(method, re.sub(r"\{\w+\}", "1", path))
 
     assert response.status_code == 401
     assert response.json()["code"] == "not_logged_in"
