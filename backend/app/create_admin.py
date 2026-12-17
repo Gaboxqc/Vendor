@@ -22,7 +22,7 @@ def main(argv: list[str]) -> int:
     except AccountError as problem:
         print(f"{problem} Nothing was created.")
         return 1
-    print(f"Created the admin account {argv[1].strip().lower()}.")
+    print(f"Created the admin account {argv[1].strip()}.")
     return 0
 
 

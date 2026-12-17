@@ -13,7 +13,7 @@ from decimal import Decimal
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
-from sqlalchemy import Engine, delete, select
+from sqlalchemy import ColumnElement, Engine, delete, func, select
 from sqlalchemy.orm import Session
 
 from app.models import Account, LoginSession
@@ -45,7 +45,13 @@ class SignedIn:
 
 
 def clean_username(username: str) -> str:
-    return username.strip().lower()
+    """The name as it is kept and shown: as typed, without spaces around it."""
+    return username.strip()
+
+
+def _named(name: str) -> ColumnElement[bool]:
+    """Find an account by name without regard to capitals: "Ana" logs in as "ana"."""
+    return func.lower(Account.username) == name.lower()
 
 
 def hash_password(password: str) -> str:
@@ -70,13 +76,13 @@ def create_account(
 ) -> int:
     """Add an account and return its id."""
     name = clean_username(username)
-    if not USERNAME.fullmatch(name):
+    if not USERNAME.fullmatch(name.lower()):
         raise AccountError(
             "The username needs 1 to 50 letters, digits, dots, dashes or underscores."
         )
     password_hash = hash_password(password)
     with Session(engine) as session:
-        if session.scalar(select(Account.id).where(Account.username == name)) is not None:
+        if session.scalar(select(Account.id).where(_named(name))) is not None:
             raise AccountError(f"There is already an account called {name}.")
         account = Account(username=name, password_hash=password_hash, is_admin=is_admin,
                           disabled=False, money_usd=None, failed_logins=0, created=now)
@@ -92,7 +98,7 @@ def log_in(engine: Engine, username: str, password: str, now: datetime) -> str |
     with Session(engine) as session:
         # The row stays locked until commit, so guesses sent together are all counted.
         account = session.scalars(
-            select(Account).where(Account.username == clean_username(username)).with_for_update()
+            select(Account).where(_named(clean_username(username))).with_for_update()
         ).first()
         if account is None:
             password_is_right(_NOBODY, password)

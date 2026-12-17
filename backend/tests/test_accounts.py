@@ -9,6 +9,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, func, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import accounts, create_admin, db
@@ -75,11 +76,11 @@ def test_login_gives_a_cookie_scripts_cannot_read(client: TestClient) -> None:
     response = client.post("/api/login", json={"username": "ana", "password": PASSWORD})
 
     assert response.status_code == 200
-    assert response.json() == {"username": "ana", "is_admin": False, "money_usd": None}
+    assert response.json() == {"username": "Ana", "is_admin": False, "money_usd": None}
     cookie = response.headers["set-cookie"].lower()
     for part in ("httponly", "secure", "samesite=lax", "path=/", f"max-age={30 * 24 * 3600}"):
         assert part in cookie
-    assert client.get("/api/me").json()["username"] == "ana"
+    assert client.get("/api/me").json()["username"] == "Ana"
 
 
 def test_the_database_keeps_only_a_hash_of_the_token(
@@ -96,6 +97,23 @@ def test_the_database_keeps_only_a_hash_of_the_token(
 
 def test_usernames_ignore_case_and_spaces(client: TestClient) -> None:
     assert log_in(client, " ANA ") == 200
+    assert log_in(client, "ana") == 200
+
+
+def test_a_username_is_shown_as_it_was_typed(client: TestClient) -> None:
+    log_in(client, "aNA")
+
+    assert client.get("/api/me").json()["username"] == "Ana"
+
+
+def test_the_database_refuses_two_names_that_differ_only_in_capitals(database: Engine) -> None:
+    create_account(database, "luis", PASSWORD, NOW)
+
+    with Session(database) as session:
+        session.add(Account(username="LUIS", password_hash=accounts.hash_password(PASSWORD),
+                            is_admin=False, disabled=False, failed_logins=0, created=NOW))
+        with pytest.raises(IntegrityError):
+            session.commit()
 
 
 def test_a_wrong_user_and_a_wrong_password_look_the_same(client: TestClient) -> None:
@@ -376,7 +394,7 @@ def test_the_command_creates_the_first_admin(command: list[str], database: Engin
 
     assert create_admin.main(["create_admin", "Gabriel"]) == 0
 
-    assert admins(database) == ["gabriel"]
+    assert admins(database) == ["Gabriel"]
     assert accounts.log_in(database, "gabriel", PASSWORD, NOW) is not None
 
 

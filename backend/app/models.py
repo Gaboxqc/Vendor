@@ -11,12 +11,14 @@ from sqlalchemy import (
     Boolean,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     MetaData,
     Numeric,
     String,
     Text,
     UniqueConstraint,
+    func,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -122,12 +124,13 @@ class SourceRun(Base):
 
 class Account(Base):
     """A seller. The admin creates accounts; the first admin comes from `python run.py admin`.
-    Usernames are kept in lowercase. `money_usd` empty means the seller has not said yet."""
+    Usernames are kept as typed but are unique and matched without regard to capitals.
+    `money_usd` empty means the seller has not said yet."""
 
     __tablename__ = "account"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    username: Mapped[str] = mapped_column(String(50), unique=True)
+    username: Mapped[str] = mapped_column(String(50))
     password_hash: Mapped[str] = mapped_column(Text)  # Argon2, with its own salt
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False)
     disabled: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -137,6 +140,10 @@ class Account(Base):
     first_failed_at: Mapped[datetime | None] = mapped_column(WHEN)
     locked_until: Mapped[datetime | None] = mapped_column(WHEN)
     created: Mapped[datetime] = mapped_column(WHEN)
+
+
+# "Ana" and "ana" are one account (decision 018).
+Index("uq_account_username_lower", func.lower(Account.username), unique=True)
 
 
 class LoginSession(Base):
