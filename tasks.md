@@ -17,7 +17,7 @@ Status: approved 16 December 2026.
   Done when: one page shows the answer from `/api/health` in the approved colors and typeface.
 - [x] **4. CI on GitHub.** Tests, linting, types, dependencies (`pip-audit`, `npm audit`) and secrets (`gitleaks`).
   Done when: a pull request with a failing test, a type error or a fake secret turns red, and `main` refuses it.
-- [ ] **5. Database and migrations.** PostgreSQL on Gabriel's PC for development, Alembic.
+- [x] **5. Database and migrations.** PostgreSQL on Gabriel's PC for development, Alembic.
   Done when: `python run.py dev` runs on the PC against its database, and CI builds an empty database from the migrations, goes back, and builds it again.
 - [ ] **6. First deploy.** One Docker image on Render, connected to Neon.
   Done when: the public address shows the page, says the database answers, and only updates after CI passes.

@@ -194,6 +194,7 @@ Beyond the agreed stack:
 |---|---|
 | `httpx` | Reads the sites |
 | `alembic` | Changes the database without losing data |
+| `sqlalchemy` | Alembic needs it. Also describes the tables in `models.py` |
 | `argon2-cffi` | Password hashing |
 | `psycopg` | PostgreSQL driver |
 | `react`, `react-dom` | Builds every screen |
