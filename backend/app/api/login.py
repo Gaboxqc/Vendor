@@ -4,6 +4,7 @@ endpoint depends on: no live session, no answer but 401."""
 from collections.abc import Callable
 from datetime import datetime
 from typing import Annotated
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Cookie, Depends, Response
 from pydantic import BaseModel
@@ -11,9 +12,17 @@ from sqlalchemy import Engine
 
 from app import accounts
 from app.accounts import SignedIn
-from app.api import ApiError, get_clock, get_engine
+from app.api import ApiError, get_clock, get_engine, public_url
 
 COOKIE = "vendor_session"
+
+
+def cookie_path() -> str:
+    """Behind the personal site the cookie stays under /vendor, so the other apps on that domain
+    never receive it."""
+    url = public_url()
+    return (urlsplit(url).path or "/") if url else "/"
+
 
 public = APIRouter()
 private = APIRouter()
@@ -60,7 +69,7 @@ def login(
     if token is None or account is None:
         raise ApiError(401, "wrong_login", "The username or the password is wrong.")
     response.set_cookie(
-        COOKIE, token, max_age=int(accounts.SESSION_LIFE.total_seconds()), path="/",
+        COOKIE, token, max_age=int(accounts.SESSION_LIFE.total_seconds()), path=cookie_path(),
         secure=True, httponly=True, samesite="lax",
     )
     return me_of(account)
@@ -75,7 +84,7 @@ def logout(
     """End this browser's session. `current_account` has already checked it."""
     if vendor_session:
         accounts.log_out(engine, vendor_session)
-    response.delete_cookie(COOKIE, path="/", secure=True, httponly=True, samesite="lax")
+    response.delete_cookie(COOKIE, path=cookie_path(), secure=True, httponly=True, samesite="lax")
 
 
 @private.get("/me")

@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 describe("HealthPage", () => {
-  it("shows the answer from /api/health", async () => {
+  it("shows the answer from /vendor/api/health", async () => {
     const fetchMock = vi.fn<typeof fetch>(async () =>
       Response.json({ status: "ok", database: "ok" }),
     );
@@ -28,7 +28,7 @@ describe("HealthPage", () => {
 
     expect(await screen.findByText("El servidor responde: ok")).toBeDefined();
     expect(screen.getByText("La base de datos responde.")).toBeDefined();
-    expect(fetchMock).toHaveBeenCalledWith("/api/health", { method: "GET" });
+    expect(fetchMock).toHaveBeenCalledWith("/vendor/api/health", { method: "GET" });
   });
 
   it("says so when the database does not answer", async () => {

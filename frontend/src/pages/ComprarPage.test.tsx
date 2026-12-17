@@ -69,10 +69,10 @@ const allGood: Sources = {
 
 type Answer = Response | (() => Response | Promise<Response>);
 
-/** A fake fetch that answers /api/finds and /api/sources. Each list is used in order, the last
+/** A fake fetch that answers /vendor/api/finds and /vendor/api/sources. Each list is used in order, the last
  * answer repeating. */
 function stubApi(finds: Answer[], sources: Answer[] = [Response.json(allGood)]) {
-  const queues: Record<string, Answer[]> = { "/api/finds": finds, "/api/sources": sources };
+  const queues: Record<string, Answer[]> = { "/vendor/api/finds": finds, "/vendor/api/sources": sources };
   const fetchMock = vi.fn<typeof fetch>(async (input) => {
     const queue = queues[String(input)];
     if (!queue) throw new Error(`unexpected request ${String(input)}`);
@@ -122,7 +122,7 @@ describe("ComprarPage states", () => {
     ]);
     renderPage();
     expect(await screen.findByText("JBL Charge 6")).toBeDefined();
-    expect(fetchMock.mock.calls.filter(([url]) => url === "/api/finds")).toHaveLength(3);
+    expect(fetchMock.mock.calls.filter(([url]) => url === "/vendor/api/finds")).toHaveLength(3);
   });
 
   it("says when there is nothing to buy", async () => {
@@ -147,7 +147,7 @@ describe("ComprarPage states", () => {
       within(alert).getByText("No se pudo cargar la lista. Revisa tu conexión e inténtalo de nuevo."),
     ).toBeDefined();
     // A 500 is not a server waking up, so it is not retried by itself.
-    expect(fetchMock.mock.calls.filter(([url]) => url === "/api/finds")).toHaveLength(1);
+    expect(fetchMock.mock.calls.filter(([url]) => url === "/vendor/api/finds")).toHaveLength(1);
 
     fireEvent.click(within(alert).getByRole("button", { name: "Reintentar" }));
     expect(await screen.findByText("JBL Charge 6")).toBeDefined();

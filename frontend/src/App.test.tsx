@@ -29,8 +29,8 @@ function stubApi(routes: Record<string, Route>) {
 }
 
 const empty: Record<string, Route> = {
-  "GET /api/finds": () => Response.json({ items: [] }),
-  "GET /api/sources": () => Response.json({ sites: [] }),
+  "GET /vendor/api/finds": () => Response.json({ items: [] }),
+  "GET /vendor/api/sources": () => Response.json({ sites: [] }),
 };
 
 function renderApp() {
@@ -54,14 +54,14 @@ afterEach(() => {
 
 describe("App", () => {
   it("shows the login screen with no session", async () => {
-    stubApi({ "GET /api/me": loggedOut });
+    stubApi({ "GET /vendor/api/me": loggedOut });
     renderApp();
     expect(await screen.findByRole("button", { name: "Entrar" })).toBeDefined();
     expect(screen.queryByText("Comprar")).toBeNull();
   });
 
   it("opens Comprar with a live session", async () => {
-    stubApi({ ...empty, "GET /api/me": () => Response.json(ana) });
+    stubApi({ ...empty, "GET /vendor/api/me": () => Response.json(ana) });
     renderApp();
     expect(await screen.findByRole("heading", { name: "Comprar" })).toBeDefined();
     expect(screen.getByText("ana")).toBeDefined();
@@ -70,8 +70,8 @@ describe("App", () => {
   it("logs in and opens Comprar", async () => {
     const fetchMock = stubApi({
       ...empty,
-      "GET /api/me": loggedOut,
-      "POST /api/login": () => Response.json(ana),
+      "GET /vendor/api/me": loggedOut,
+      "POST /vendor/api/login": () => Response.json(ana),
     });
     renderApp();
     await typeLogin("Ana", "a good password");
@@ -85,7 +85,7 @@ describe("App", () => {
   });
 
   it("says the same thing for a wrong login and a locked account, and clears the password", async () => {
-    stubApi({ "GET /api/me": loggedOut, "POST /api/login": wrongLogin });
+    stubApi({ "GET /vendor/api/me": loggedOut, "POST /vendor/api/login": wrongLogin });
     renderApp();
     await typeLogin("ana", "wrong password");
 
@@ -98,8 +98,8 @@ describe("App", () => {
 
   it("says when the server cannot be reached while logging in", async () => {
     stubApi({
-      "GET /api/me": loggedOut,
-      "POST /api/login": () => {
+      "GET /vendor/api/me": loggedOut,
+      "POST /vendor/api/login": () => {
         throw new TypeError("Failed to fetch");
       },
     });
@@ -113,18 +113,18 @@ describe("App", () => {
   it("logs out with Salir", async () => {
     const fetchMock = stubApi({
       ...empty,
-      "GET /api/me": () => Response.json(ana),
-      "POST /api/logout": () => new Response(null, { status: 204 }),
+      "GET /vendor/api/me": () => Response.json(ana),
+      "POST /vendor/api/logout": () => new Response(null, { status: 204 }),
     });
     renderApp();
     fireEvent.click(await screen.findByRole("button", { name: "Salir" }));
 
     expect(await screen.findByRole("button", { name: "Entrar" })).toBeDefined();
-    expect(fetchMock.mock.calls.some(([url]) => url === "/api/logout")).toBe(true);
+    expect(fetchMock.mock.calls.some(([url]) => url === "/vendor/api/logout")).toBe(true);
   });
 
   it("goes back to the login screen when the session ends", async () => {
-    stubApi({ ...empty, "GET /api/me": () => Response.json(ana), "GET /api/finds": loggedOut });
+    stubApi({ ...empty, "GET /vendor/api/me": () => Response.json(ana), "GET /vendor/api/finds": loggedOut });
     renderApp();
     expect(await screen.findByRole("button", { name: "Entrar" })).toBeDefined();
   });
@@ -132,7 +132,7 @@ describe("App", () => {
   it("waits for a sleeping server before asking for a login", async () => {
     let calls = 0;
     stubApi({
-      "GET /api/me": () => (++calls < 3 ? new Response("waking", { status: 503 }) : loggedOut()),
+      "GET /vendor/api/me": () => (++calls < 3 ? new Response("waking", { status: 503 }) : loggedOut()),
     });
     renderApp();
     expect(await screen.findByRole("button", { name: "Entrar" })).toBeDefined();
