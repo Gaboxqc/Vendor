@@ -1,6 +1,10 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useId, useState } from "react";
-import type { Find } from "../api/client";
+import { deletePrice, type Find, type LocalPrice, rejectMatch } from "../api/client";
 import { day, moment, nio, safeUrl, usd } from "../format";
+import { WeightForm } from "./WeightForm";
+
+const button = "min-h-11 border border-line px-4 disabled:text-quiet";
 
 /** Amazon price plus shipping, in cents, so text money is added without floats. */
 function costCents(find: Find): number {
@@ -89,6 +93,106 @@ function Shipping({ find }: { find: Find }) {
   );
 }
 
+/**
+ * One local price. A shop price can be marked as a different product, which stops it counting for
+ * everyone, for good, so it asks first. A seller's own typed price can be deleted.
+ */
+function LocalPriceRow({ productId, price }: { productId: number; price: LocalPrice }) {
+  const queryClient = useQueryClient();
+  const [asking, setAsking] = useState(false);
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["finds"] }),
+      queryClient.invalidateQueries({ queryKey: ["price-checks"] }),
+    ]);
+  const reject = useMutation({
+    mutationFn: (shopItemId: number) => rejectMatch(productId, shopItemId),
+    onSuccess: refresh,
+  });
+  const remove = useMutation({ mutationFn: deletePrice, onSuccess: refresh });
+  const failed = reject.isError || remove.isError;
+  const shopItemId = price.shop_item_id;
+  const typedPriceId = price.typed_price_id;
+
+  return (
+    <li className="border-b border-line py-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-4">
+        <span className="py-2">
+          {placeName(price.source)}: {nio(price.price_nio)}
+          <span className="text-quiet"> · {day(price.seen_on)}</span>
+          {price.mine && <span className="text-quiet"> · tu precio</span>}
+        </span>
+        {price.url && <ExternalLink url={price.url}>{`Ver en ${price.source}`}</ExternalLink>}
+      </div>
+      {shopItemId != null && !asking && (
+        <button type="button" onClick={() => setAsking(true)} className={`mb-2 ${button}`}>
+          No es el mismo producto
+        </button>
+      )}
+      {shopItemId != null && asking && (
+        <div role="alert" className="mb-2">
+          <p>¿Seguro? Este precio deja de contar para todos y no vuelve.</p>
+          <div className="mt-2 flex flex-wrap gap-3">
+            <button
+              type="button"
+              disabled={reject.isPending}
+              onClick={() => reject.mutate(shopItemId)}
+              className={button}
+            >
+              Sí, no es el mismo
+            </button>
+            <button type="button" onClick={() => setAsking(false)} className={button}>
+              Cancelar
+            </button>
+          </div>
+        </div>
+      )}
+      {price.mine && typedPriceId != null && (
+        <button
+          type="button"
+          disabled={remove.isPending}
+          onClick={() => remove.mutate(typedPriceId)}
+          className={`mb-2 ${button}`}
+        >
+          Borrar mi precio
+        </button>
+      )}
+      {failed && (
+        <p role="alert" className="mb-2">
+          No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.
+        </p>
+      )}
+    </li>
+  );
+}
+
+/** The shipping line, with a button to correct the weight from the Amazon page. */
+function ShippingDetail({ find }: { find: Find }) {
+  const [correcting, setCorrecting] = useState(false);
+  return (
+    <div className="border-b border-line py-2">
+      <div className="grid grid-cols-[auto_1fr] gap-x-4">
+        <dt className="text-quiet">Envío</dt>
+        <dd className="text-right">
+          <Shipping find={find} />
+        </dd>
+      </div>
+      {find.weight_lb !== null &&
+        (correcting ? (
+          <WeightForm
+            productId={find.product_id}
+            weightLb={find.weight_source === "estimate" ? null : find.weight_lb}
+            onSaved={() => setCorrecting(false)}
+          />
+        ) : (
+          <button type="button" onClick={() => setCorrecting(true)} className={`mt-2 ${button}`}>
+            Corregir peso
+          </button>
+        ))}
+    </div>
+  );
+}
+
 /** A product worth buying. Tapping it opens its prices and costs under it. */
 export function FindRow({ find }: { find: Find }) {
   const [open, setOpen] = useState(false);
@@ -122,9 +226,7 @@ export function FindRow({ find }: { find: Find }) {
               {usd(find.amazon_usd)}
               <span className="block text-quiet">Leído el {moment(find.deal_seen_at)}</span>
             </Detail>
-            <Detail label="Envío">
-              <Shipping find={find} />
-            </Detail>
+            <ShippingDetail find={find} />
             <Detail label="Precio máximo para comprar">{usd(find.max_usd)}</Detail>
             <Detail label="Precio de venta">{nio(find.sell_nio)}</Detail>
             <Detail label="Ganancia">
@@ -135,18 +237,11 @@ export function FindRow({ find }: { find: Find }) {
           <h3 className="mt-4 text-quiet">Precios locales</h3>
           <ul>
             {find.prices.map((price) => (
-              <li
+              <LocalPriceRow
                 key={price.shop_item_id ?? `typed-${price.typed_price_id}`}
-                className="flex flex-wrap items-center justify-between gap-x-4 border-b border-line"
-              >
-                <span className="py-2">
-                  {placeName(price.source)}: {nio(price.price_nio)}
-                  <span className="text-quiet"> · {day(price.seen_on)}</span>
-                </span>
-                {price.url && (
-                  <ExternalLink url={price.url}>{`Ver en ${price.source}`}</ExternalLink>
-                )}
-              </li>
+                productId={find.product_id}
+                price={price}
+              />
             ))}
           </ul>
 

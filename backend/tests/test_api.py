@@ -17,9 +17,9 @@ from app.api import get_clock, get_engine, get_readers
 from app.main import app
 from app.models import Deal, Match, Product, ShopItem, SourceRun
 from app.weights import estimate
+from tests.conftest import NOW
 from tests.test_search import readers
 
-NOW = datetime(2026, 12, 17, 18, tzinfo=UTC)  # noon in Managua
 SECRET = secrets.token_urlsafe(16)  # made fresh for each test run
 
 

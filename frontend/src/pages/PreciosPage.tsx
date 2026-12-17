@@ -11,6 +11,7 @@ import {
   retryWhileWaking,
 } from "../api/client";
 import { nio, safeUrl, usd } from "../format";
+import { WeightForm } from "../components/WeightForm";
 import { useSlow } from "../useSlow";
 
 type Where = NewPrice["where"];
@@ -76,8 +77,33 @@ function Verdict({ added }: { added: Added }) {
   return <span>Falta el peso del producto para saber si conviene.</span>;
 }
 
+/** A product the rule can answer for: its shipping and the price needed are known. */
+type Priced = PriceCheck & { shipping_usd: string; needed_nio: string };
+
+function isPriced(check: PriceCheck): check is Priced {
+  return check.needed_nio !== null && check.shipping_usd !== null;
+}
+
+/**
+ * A product nobody has weighed and with no estimate for its kind. Its weight comes first; once
+ * saved, the list loads again and the product comes back with its price needed.
+ */
+function WeightCheckRow({ check }: { check: PriceCheck }) {
+  return (
+    <li className="border-b border-line py-5">
+      <h2 className="text-xl">{check.name}</h2>
+      <p className="mt-1 text-quiet">{`Amazon ${usd(check.amazon_usd)}`}</p>
+      <p className="mt-1">
+        Falta el peso. Búscalo en la página de Amazon, en los detalles del producto.
+      </p>
+      <Link url={check.deal_url}>Ver la oferta</Link>
+      <WeightForm productId={check.product_id} />
+    </li>
+  );
+}
+
 /** One product to look up, with the form to type its price and, after that, the answer. */
-function PriceCheckRow({ check }: { check: PriceCheck }) {
+function PriceCheckRow({ check }: { check: Priced }) {
   const queryClient = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
   const [price, setPrice] = useState("");
@@ -284,7 +310,11 @@ export function PreciosPage({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) 
     body = (
       <ul>
         {checks.data.items.map((check) => (
-          <PriceCheckRow key={check.product_id} check={check} />
+          isPriced(check) ? (
+            <PriceCheckRow key={check.product_id} check={check} />
+          ) : (
+            <WeightCheckRow key={check.product_id} check={check} />
+          )
         ))}
       </ul>
     );

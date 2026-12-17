@@ -44,15 +44,16 @@ Where = Literal["marketplace", "encuentra24", "other_shop"]
 
 class PriceCheck(BaseModel):
     """A product with a live deal and no local price that counts. `needed_nio` is the lowest
-    local price that would make it a Buy."""
+    local price that would make it a Buy. With no weight and no estimate, shipping and the price
+    needed are empty: it needs a weight first (task 21)."""
 
     product_id: int
     name: str
     amazon_usd: str
-    shipping_usd: str
+    shipping_usd: str | None
     weight_lb: str | None
     weight_source: str | None
-    needed_nio: str
+    needed_nio: str | None
     deal_url: str
     search_url: str
 
@@ -92,32 +93,36 @@ def get_price_checks(
     account: Annotated[SignedIn, Depends(current_account)],
 ) -> PriceChecks:
     """Up to 20 prices to look up, best chance first: the lowest price needed compared with the
-    Amazon price, so the easiest one to find comes first."""
+    Amazon price, so the easiest one to find comes first. Products that need a weight come last,
+    so a seller can give it."""
     now = clock()
     today = managua_date(now)
     with Session(engine) as session:
         shared = settings.load(session)
         deals = live_deals(session, now)
         priced = local_prices(session, deals, today, account.id)
-        checks: list[tuple[Decimal, PriceCheck]] = []
+        checks: list[tuple[Decimal | None, PriceCheck]] = []
         for product in session.scalars(select(Product).where(Product.id.in_(deals))):
             if product.id in priced:
                 continue
-            weight, source = weight_of(product)
-            if weight is None and not product.is_phone:
-                continue  # needs a weight first (task 21)
             deal = deals[product.id]
-            needed = rule.price_needed(deal.price_usd, weight or Decimal(0), product.is_phone,
-                                       shared)
+            weight, source = weight_of(product)
             check = PriceCheck(
                 product_id=product.id, name=product.name, amazon_usd=money(deal.price_usd),
-                shipping_usd=money(rule.shipping(weight or Decimal(0), product.is_phone, shared)),
-                weight_lb=money(weight) if weight is not None else None, weight_source=source,
-                needed_nio=money(needed), deal_url=deal.url,
-                search_url=MARKETPLACE_SEARCH + quote(product.name, safe=""),
+                shipping_usd=None, weight_lb=None, weight_source=None, needed_nio=None,
+                deal_url=deal.url, search_url=MARKETPLACE_SEARCH + quote(product.name, safe=""),
             )
+            if weight is None and not product.is_phone:
+                checks.append((None, check))
+                continue
+            weight = weight or Decimal(0)
+            needed = rule.price_needed(deal.price_usd, weight, product.is_phone, shared)
+            check.shipping_usd = money(rule.shipping(weight, product.is_phone, shared))
+            check.weight_lb = money(weight) if source is not None else None
+            check.weight_source = source
+            check.needed_nio = money(needed)
             checks.append((needed / (deal.price_usd * shared.nio_per_usd), check))
-    checks.sort(key=lambda c: (c[0], c[1].product_id))
+    checks.sort(key=lambda c: (c[0] is None, c[0] or 0, c[1].product_id))
     return PriceChecks(items=[check for _, check in checks[:CHECKS]])
 
 

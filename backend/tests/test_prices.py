@@ -1,9 +1,6 @@
-"""Typed prices (task 19), against the test PostgreSQL. Two sellers, "ana" and "luis": a price one
-types changes the answer for the other, who never learns who typed it. Passwords are made fresh
-for each run: the repo is public."""
+"""Typed prices (task 19), against the test PostgreSQL. Two sellers, "ana" and "luis" (fixtures in
+conftest.py): a price one types changes the answer for the other, who never learns who typed it."""
 
-import secrets
-from collections.abc import Iterator
 from datetime import timedelta
 from decimal import Decimal
 from typing import Any
@@ -14,43 +11,9 @@ from sqlalchemy import Engine, func, select
 from sqlalchemy.orm import Session
 
 from app import rule
-from app.accounts import create_account, set_money
-from app.api import get_clock, get_engine
-from app.main import app
 from app.models import TypedPrice
-from tests.test_api import NOW, add_find, finds
-
-PASSWORD = secrets.token_urlsafe(12)
-
-
-def browser(username: str) -> TestClient:
-    """A browser logged in as `username`. HTTPS, because the session cookie is Secure."""
-    client = TestClient(app, base_url="https://testserver")
-    response = client.post("/api/login", json={"username": username, "password": PASSWORD})
-    assert response.status_code == 200
-    return client
-
-
-@pytest.fixture
-def ids(database: Engine) -> Iterator[dict[str, int]]:
-    app.dependency_overrides[get_engine] = lambda: database
-    app.dependency_overrides[get_clock] = lambda: lambda: NOW
-    found = {}
-    for name in ("ana", "luis"):
-        found[name] = create_account(database, name, PASSWORD, NOW)
-        set_money(database, found[name], Decimal("1000"))
-    yield found
-    app.dependency_overrides.clear()
-
-
-@pytest.fixture
-def ana(ids: dict[str, int]) -> TestClient:
-    return browser("ana")
-
-
-@pytest.fixture
-def luis(ids: dict[str, int]) -> TestClient:
-    return browser("luis")
+from tests.conftest import NOW
+from tests.test_api import add_find, finds
 
 
 def type_price(
@@ -266,11 +229,8 @@ def test_a_price_check_shows_the_price_needed_and_a_marketplace_search(
     assert type_price(ana, product_id, check["needed_nio"])["answer"]["verdict"] == "buy"
 
 
-def test_price_checks_leave_out_what_needs_no_price_or_cannot_use_one(
-    ana: TestClient, database: Engine
-) -> None:
+def test_price_checks_leave_out_what_needs_no_price(ana: TestClient, database: Engine) -> None:
     add_find(database, "JBL Flip 7")  # has a shop price that counts
-    add_find(database, "JBL Go 4", local=None, weight=None, category=None)  # needs a weight
     add_find(database, "JBL Clip 5", local=None, ends=NOW - timedelta(minutes=1))  # deal ended
     old = add_find(database, "JBL Xtreme 4", seen=NOW - timedelta(days=31))  # shop price too old
     phone = add_find(database, "Samsung Galaxy A57", amazon="200.00", local=None, weight=None,
@@ -290,3 +250,16 @@ def test_price_checks_come_best_chance_first_and_stop_at_20(
 
     assert len(found) == 20
     assert [c["product_id"] for c in found] == list(reversed(made))[:20]
+
+
+def test_a_product_that_needs_a_weight_comes_last_without_a_price_needed(
+    ana: TestClient, database: Engine
+) -> None:
+    no_weight = add_find(database, "LG OLED TV", local=None, weight=None, category="tv")
+    speaker = add_find(database, local=None)
+
+    found = checks(ana)
+
+    assert [c["product_id"] for c in found] == [speaker, no_weight]
+    assert {k: found[1][k] for k in ("shipping_usd", "weight_lb", "weight_source", "needed_nio")} \
+        == {"shipping_usd": None, "weight_lb": None, "weight_source": None, "needed_nio": None}

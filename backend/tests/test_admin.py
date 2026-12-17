@@ -20,8 +20,8 @@ from app.api import get_clock, get_engine
 from app.main import app
 from app.models import Account, LoginSession, RuleSettings
 from app.rule import DEFAULT_SETTINGS
-from tests.conftest import BACKEND
-from tests.test_api import NOW, add_find
+from tests.conftest import BACKEND, NOW
+from tests.test_api import add_find
 
 PASSWORD = secrets.token_urlsafe(12)
 NEW_PASSWORD = secrets.token_urlsafe(12)
