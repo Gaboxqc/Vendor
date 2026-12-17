@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
-import { HealthPage } from "./pages/HealthPage";
+import { ComprarPage } from "./pages/ComprarPage";
 
 const queryClient = new QueryClient();
 
@@ -14,7 +14,7 @@ if (!root) {
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <HealthPage />
+      <ComprarPage />
     </QueryClientProvider>
   </StrictMode>,
 );

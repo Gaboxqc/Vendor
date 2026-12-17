@@ -1,0 +1,9 @@
+{
+  "name": "vendor-types-generator",
+  "private": true,
+  "description": "Generates frontend/src/api/schema.d.ts from the API. Its own folder because openapi-typescript needs TypeScript 5's compiler API, which the TypeScript 7 used by the screens no longer has. See decisions/016-generated-types.md.",
+  "devDependencies": {
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3"
+  }
+}

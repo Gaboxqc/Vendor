@@ -23,7 +23,14 @@ npm install
 | Linting | `npm run lint` | `frontend` |
 | Types (strict) | `npm run types` | `frontend` |
 | Production build into `dist` | `npm run build` | `frontend` |
+| Regenerates `src/api/schema.d.ts` after an API change | `python run.py types` | the top folder |
 
 While developing, `npm run dev` sends every `/api/...` call to the FastAPI server at http://localhost:8000, so start the backend too (see `backend/README.md`).
 
 The colors and the Archivo typeface are set once in `src/index.css`, from "Screens" in `design.md`. Only those colors exist in Tailwind, and `earned` (yellow) is for money earned and nothing else.
+
+## Types from the API
+
+`src/api/schema.d.ts` is generated from FastAPI's schema and committed (decision 007). After changing an endpoint, run `python run.py types` and commit the new file. `python run.py check` fails while the file and the API disagree.
+
+The generator, `openapi-typescript`, lives in `tools/types` with its own `package.json`, because it needs TypeScript 5 and the screens use TypeScript 7 (decision 016). `run.py` installs it there the first time.
