@@ -12,6 +12,10 @@ export type Finds = components["schemas"]["Finds"];
 export type Me = components["schemas"]["Me"];
 export type MeChange = components["schemas"]["MeChange"];
 export type LocalPrice = components["schemas"]["Price"];
+export type PriceCheck = components["schemas"]["PriceCheck"];
+export type PriceChecks = components["schemas"]["PriceChecks"];
+export type NewPrice = components["schemas"]["NewPrice"];
+export type Added = components["schemas"]["Added"];
 export type Site = components["schemas"]["Site"];
 export type Sources = components["schemas"]["Sources"];
 
@@ -37,7 +41,11 @@ export function api(path: string): string {
   return `${import.meta.env.BASE_URL}api/${path}`;
 }
 
-async function request(method: "GET" | "POST" | "PATCH", path: string, body?: unknown): Promise<Response> {
+async function request(
+  method: "GET" | "POST" | "PATCH" | "DELETE",
+  path: string,
+  body?: unknown,
+): Promise<Response> {
   const init: RequestInit = { method };
   if (body !== undefined) {
     init.headers = { "Content-Type": "application/json" };
@@ -67,6 +75,17 @@ async function getJson<T>(path: string): Promise<T> {
 export const getHealth = () => getJson<Health>(api("health"));
 export const getFinds = () => getJson<Finds>(api("finds"));
 export const getSources = () => getJson<Sources>(api("sources"));
+export const getPriceChecks = () => getJson<PriceChecks>(api("price-checks"));
+
+/** Precios: add a local price for a product. Returns the price and the rule's new answer. */
+export async function addPrice(productId: number, price: NewPrice): Promise<Added> {
+  return (await (await request("POST", api(`products/${productId}/prices`), price)).json()) as Added;
+}
+
+/** Precios: delete a price you typed. */
+export async function deletePrice(priceId: number): Promise<void> {
+  await request("DELETE", api(`prices/${priceId}`));
+}
 
 /** True when an answer means there is no live session: log in again. */
 export function isLoggedOut(error: unknown): boolean {

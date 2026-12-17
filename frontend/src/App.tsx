@@ -5,6 +5,7 @@ import { AdministrarPage } from "./pages/AdministrarPage";
 import { ComprarPage } from "./pages/ComprarPage";
 import { CuentaPage } from "./pages/CuentaPage";
 import { LoginPage } from "./pages/LoginPage";
+import { PreciosPage } from "./pages/PreciosPage";
 import { forgetAccount, ME } from "./queryClient";
 import { useSlow } from "./useSlow";
 
@@ -18,6 +19,7 @@ type Props = {
 /** The screens a seller moves between with the header. Administrar is only for the admin. */
 const SCREENS = [
   { id: "comprar", label: "Comprar", adminOnly: false },
+  { id: "precios", label: "Precios", adminOnly: false },
   { id: "cuenta", label: "Cuenta", adminOnly: false },
   { id: "administrar", label: "Administrar", adminOnly: true },
 ] as const;
@@ -106,7 +108,9 @@ export function App({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) {
           No se pudo salir. Inténtalo de nuevo.
         </p>
       )}
-      {current === "cuenta" ? (
+      {current === "precios" ? (
+        <PreciosPage wakeAfterMs={wakeAfterMs} retryDelayMs={retryDelayMs} />
+      ) : current === "cuenta" ? (
         <CuentaPage me={me.data} />
       ) : current === "administrar" && isAdmin ? (
         <AdministrarPage me={me.data} />
