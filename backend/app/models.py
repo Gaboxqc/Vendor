@@ -1,10 +1,24 @@
 """Database tables. Every change here needs a migration: `python run.py migration "what changed"`.
 
-The tables arrive with their tasks (11 and later), so for now there are none.
+Money is NUMERIC, never float. Dates are stored in UTC. Tables for accounts, typed prices and
+purchases arrive with their tasks (15 and later).
 """
 
-from sqlalchemy import MetaData
-from sqlalchemy.orm import DeclarativeBase
+from datetime import datetime
+from decimal import Decimal
+
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Integer,
+    MetaData,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+)
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 # Fixed names for keys and indexes, so migrations can always find and drop them.
 NAMING = {
@@ -15,6 +29,92 @@ NAMING = {
     "pk": "pk_%(table_name)s",
 }
 
+USD = Numeric(10, 2)
+NIO = Numeric(12, 2)
+WHEN = DateTime(timezone=True)
+
 
 class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING)
+
+
+class Product(Base):
+    """One product, found by its matching key. Prices belong here, not to a deal, because deals
+    expire and come back."""
+
+    __tablename__ = "product"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    key: Mapped[str] = mapped_column(Text, unique=True)  # ProductKey.text
+    name: Mapped[str] = mapped_column(Text)
+    brand: Mapped[str] = mapped_column(String(50))
+    category: Mapped[str | None] = mapped_column(String(30))  # the kind the title says, if any
+    is_phone: Mapped[bool] = mapped_column(Boolean)
+    weight_lb: Mapped[Decimal | None] = mapped_column(Numeric(6, 2))
+    weight_source: Mapped[str | None] = mapped_column(String(20))
+    created: Mapped[datetime] = mapped_column(WHEN)
+
+
+class Deal(Base):
+    """An Amazon deal read from DealNews. Its link says which deal it is."""
+
+    __tablename__ = "deal"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    product_id: Mapped[int] = mapped_column(
+        ForeignKey("product.id", ondelete="CASCADE"), index=True
+    )
+    title: Mapped[str] = mapped_column(Text)
+    price_usd: Mapped[Decimal] = mapped_column(USD)
+    usual_usd: Mapped[Decimal | None] = mapped_column(USD)
+    url: Mapped[str] = mapped_column(String(1000), unique=True)
+    image_url: Mapped[str | None] = mapped_column(String(1000))
+    posted: Mapped[datetime] = mapped_column(WHEN)
+    ends: Mapped[datetime | None] = mapped_column(WHEN)
+    last_seen: Mapped[datetime] = mapped_column(WHEN)
+
+
+class ShopItem(Base):
+    """A product version on sale at Siman or Walmart, with its last price read."""
+
+    __tablename__ = "shop_item"
+    __table_args__ = (UniqueConstraint("shop", "shop_product_id", "title", name="uq_shop_item"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    shop: Mapped[str] = mapped_column(String(30))
+    shop_product_id: Mapped[str] = mapped_column(String(50))
+    title: Mapped[str] = mapped_column(String(500))
+    price_nio: Mapped[Decimal] = mapped_column(NIO)
+    in_stock: Mapped[bool] = mapped_column(Boolean)
+    url: Mapped[str] = mapped_column(String(1000))
+    last_seen: Mapped[datetime] = mapped_column(WHEN)
+
+
+class Match(Base):
+    """A product and a shop item with the same key. A rejected match stays, so it never returns."""
+
+    __tablename__ = "match"
+    __table_args__ = (UniqueConstraint("product_id", "shop_item_id", name="uq_match"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    product_id: Mapped[int] = mapped_column(
+        ForeignKey("product.id", ondelete="CASCADE"), index=True
+    )
+    shop_item_id: Mapped[int] = mapped_column(
+        ForeignKey("shop_item.id", ondelete="CASCADE"), index=True
+    )
+    rejected: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class SourceRun(Base):
+    """What happened when the search read one site. `ended` is empty while it runs."""
+
+    __tablename__ = "source_run"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    site: Mapped[str] = mapped_column(String(30), index=True)
+    started: Mapped[datetime] = mapped_column(WHEN)
+    ended: Mapped[datetime | None] = mapped_column(WHEN)
+    ok: Mapped[bool] = mapped_column(Boolean, default=False)
+    count: Mapped[int] = mapped_column(Integer, default=0)
+    message: Mapped[str] = mapped_column(Text, default="")
