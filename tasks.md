@@ -6,7 +6,7 @@ Status: approved 16 December 2026.
 
 ## Group 0: find out if the plan works
 
-- [ ] **1. Repeat the source test from Render.** Throwaway code.
+- [x] **1. Repeat the source test from Render.** Throwaway code.
   Done when: the log shows products from Siman and Walmart and deals from DealNews. If one is blocked, stop and change decision 004 before anything else.
 
 ## Group 1: setup and CI
