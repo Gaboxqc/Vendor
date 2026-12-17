@@ -7,8 +7,12 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app import db
+from app.api import add_error_handlers, finds, search, sources
 
 app = FastAPI(title="Vendor")
+add_error_handlers(app)
+for module in (search, finds, sources):
+    app.include_router(module.router, prefix="/api")
 
 
 @app.get("/api/health")

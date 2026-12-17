@@ -151,6 +151,9 @@ def dev() -> int:
     together until Ctrl+C."""
     if local_databases() != 0 or alembic("upgrade", "head") != 0:
         return 1
+    if not os.environ.get("SEARCH_SECRET"):
+        add_to_env_file("SEARCH_SECRET", tokens.token_urlsafe(32))
+        print("Wrote a new SEARCH_SECRET into .env.")
     npm_exe = shutil.which("npm")
     if npm_exe is None:
         print("npm not found. Install Node.js: winget install OpenJS.NodeJS.LTS")

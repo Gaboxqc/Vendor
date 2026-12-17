@@ -34,7 +34,7 @@ Status: approved 16 December 2026.
   Done when: saved real pages give the right prices, and products out of stock are left out.
 - [x] **11. The search job.** Tables, saving and matching.
   Done when: tests prove that a failing site keeps its old prices, zero products counts as a failure, and two searches cannot run together.
-- [ ] **12. API.** `POST /search/run`, `GET /finds`, `GET /sources`.
+- [x] **12. API.** `POST /search/run`, `GET /finds`, `GET /sources`.
   Done when: a search without the secret is refused, and `/finds` returns the first example with $119.82 and $52.88.
 - [ ] **13. Comprar screen.** A React screen, with types generated from the API.
   Done when: it works at 360 px and on a desktop, and shows loading, waking up, empty and failed states in Spanish.
@@ -93,6 +93,7 @@ Status: approved 16 December 2026.
 | Task 4 | Turn on protection for `main` on GitHub |
 | Done | Create a Neon database and paste its address into Render's settings |
 | Task 6 | In Render, set Auto-Deploy to "After CI Checks Pass" and the health check path to `/api/health` |
+| Before task 14 | Add `SEARCH_SECRET` in Render's settings: a long random value, the same one cron-job.org will send in the `X-Search-Secret` header |
 | Before task 14 | Create a cron-job.org account |
 
 Passwords, database addresses and secrets go straight into Render, or into `.env` on the PC. Never in the chat, never in the repo.

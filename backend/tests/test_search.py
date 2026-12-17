@@ -1,19 +1,15 @@
 """The search job, against the test PostgreSQL and the saved pages. No test calls a real site."""
 
-import os
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import NoReturn
 
 import pytest
-from alembic import command
-from alembic.config import Config
-from sqlalchemy import Engine, func, select, text, update
+from sqlalchemy import Engine, func, select, update
 from sqlalchemy.orm import Session
 
-from app import db
 from app.models import Deal, Match, Product, ShopItem, SourceRun
 from app.search import LOCK_ID, Readers, run_search
 from app.sources import dealnews
@@ -21,7 +17,6 @@ from app.sources.fetch import SourceError
 from app.sources.shops import SIMAN, WALMART, parse_page
 from app.sources.shops import ShopItem as ShopItemRead
 
-BACKEND = Path(__file__).parent.parent
 DATA = Path(__file__).parent / "data"
 SIMAN_ITEMS = parse_page(SIMAN, (DATA / "siman_catalogue.json").read_text(encoding="utf-8"))
 WALMART_ITEMS = parse_page(WALMART, (DATA / "walmart_catalogue.json").read_text(encoding="utf-8"))
@@ -46,38 +41,6 @@ ShopReader = Callable[[], Sequence[ShopItemRead]]
 MORNING = datetime(2026, 12, 17, 12, tzinfo=UTC)
 SIMAN_S26 = "Celular Samsung S26 Ultra"
 WALMART_DUALSENSE = "Control PlayStation 5 Dualsense"
-
-
-@pytest.fixture(scope="session")
-def engine() -> Iterator[Engine]:
-    """The test database, built from the migrations."""
-    url = os.environ.get("TEST_DATABASE_URL")
-    if not url:
-        if os.environ.get("CI"):
-            pytest.fail("TEST_DATABASE_URL is not set. CI must start a PostgreSQL.")
-        pytest.skip("TEST_DATABASE_URL is not set. Run `python run.py dev` once to create it.")
-    old = os.environ.get("DATABASE_URL")
-    os.environ["DATABASE_URL"] = url
-    try:
-        config = Config(str(BACKEND / "alembic.ini"))
-        command.upgrade(config, "head")
-        engine = db.make_engine()
-    finally:
-        if old is None:
-            del os.environ["DATABASE_URL"]
-        else:
-            os.environ["DATABASE_URL"] = old
-    yield engine
-    engine.dispose()
-
-
-@pytest.fixture
-def database(engine: Engine) -> Iterator[Engine]:
-    with engine.begin() as connection:
-        connection.execute(
-            text("TRUNCATE product, deal, shop_item, match, source_run RESTART IDENTITY CASCADE")
-        )
-    yield engine
 
 
 def readers(
