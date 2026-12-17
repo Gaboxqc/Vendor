@@ -119,6 +119,8 @@ class ProductKey:
     storage: str | None
     size: str | None
     kind: str | None = field(default=None, compare=False)
+    # Phones pay a flat shipping fee. Not part of the match: the model already says it.
+    is_phone: bool = field(default=False, compare=False)
 
     @property
     def text(self) -> str:
@@ -195,7 +197,7 @@ def product_key(title: str) -> ProductKey | None:
         return None
     # A phone's model fixes its screen, and shops only sometimes write it.
     size = mm or (None if is_phone else inches)
-    return ProductKey(brand, " ".join(model), " ".join(version), storage, size, kind)
+    return ProductKey(brand, " ".join(model), " ".join(version), storage, size, kind, is_phone)
 
 
 def same_product(a: ProductKey | None, b: ProductKey | None) -> bool:
