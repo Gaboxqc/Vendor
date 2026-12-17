@@ -127,6 +127,44 @@ describe("PreciosPage list", () => {
   });
 });
 
+describe("PreciosPage weights", () => {
+  it("asks for a missing weight, then shows the price needed", async () => {
+    const tv: PriceCheck = {
+      ...charge,
+      product_id: 30,
+      name: "LG OLED TV",
+      shipping_usd: null,
+      weight_lb: null,
+      weight_source: null,
+      needed_nio: null,
+    };
+    let weighed = false;
+    const fetchMock = stubApi({
+      "GET /vendor/api/price-checks": () =>
+        Response.json({
+          items: [weighed ? { ...tv, shipping_usd: "315.00", weight_lb: "45.00",
+                              weight_source: "seller", needed_nio: "30000.00" } : tv],
+        }),
+      "PATCH /vendor/api/products/30": () => {
+        weighed = true;
+        return Response.json({ product_id: 30, weight_lb: "45.00", weight_source: "seller" });
+      },
+    });
+    renderPage();
+
+    expect(await screen.findByText(/Falta el peso/)).toBeDefined();
+    expect(screen.queryByLabelText("Precio en córdobas")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Peso en libras, de la página de Amazon"), {
+      target: { value: "45" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar peso" }));
+
+    expect(await screen.findByText("C$30,000.00")).toBeDefined();
+    expect(screen.getByLabelText("Precio en córdobas")).toBeDefined();
+    expect(sent(fetchMock, "PATCH /vendor/api/products/30")).toEqual([{ weight_lb: "45" }]);
+  });
+});
+
 describe("PreciosPage typing a price", () => {
   it("shows the answer without reloading the page", async () => {
     const fetchMock = stubApi({

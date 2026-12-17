@@ -16,6 +16,7 @@ export type PriceCheck = components["schemas"]["PriceCheck"];
 export type PriceChecks = components["schemas"]["PriceChecks"];
 export type NewPrice = components["schemas"]["NewPrice"];
 export type Added = components["schemas"]["Added"];
+export type ProductWeight = components["schemas"]["ProductWeight"];
 export type Site = components["schemas"]["Site"];
 export type Sources = components["schemas"]["Sources"];
 
@@ -80,6 +81,17 @@ export const getPriceChecks = () => getJson<PriceChecks>(api("price-checks"));
 /** Precios: add a local price for a product. Returns the price and the rule's new answer. */
 export async function addPrice(productId: number, price: NewPrice): Promise<Added> {
   return (await (await request("POST", api(`products/${productId}/prices`), price)).json()) as Added;
+}
+
+/** Correct a product's weight, in pounds from the Amazon page. It counts for every seller. */
+export async function changeWeight(productId: number, weightLb: string): Promise<ProductWeight> {
+  const answer = await request("PATCH", api(`products/${productId}`), { weight_lb: weightLb });
+  return (await answer.json()) as ProductWeight;
+}
+
+/** Mark a match between a product and a shop item as wrong. It never comes back. */
+export async function rejectMatch(productId: number, shopItemId: number): Promise<void> {
+  await request("POST", api(`products/${productId}/matches/${shopItemId}/reject`));
 }
 
 /** Precios: delete a price you typed. */

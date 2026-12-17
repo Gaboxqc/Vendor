@@ -120,7 +120,8 @@ export interface paths {
         /**
          * Get Price Checks
          * @description Up to 20 prices to look up, best chance first: the lowest price needed compared with the
-         *     Amazon price, so the easiest one to find comes first.
+         *     Amazon price, so the easiest one to find comes first. Products that need a weight come last,
+         *     so a seller can give it.
          */
         get: operations["get_price_checks_api_price_checks_get"];
         put?: never;
@@ -166,6 +167,47 @@ export interface paths {
          * @description Delete a price you typed. Another seller's price answers 404, as if it did not exist.
          */
         delete: operations["delete_price_api_prices__price_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/products/{product_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Patch Product
+         * @description Correct a product's weight. It replaces any estimate, for every seller.
+         */
+        patch: operations["patch_product_api_products__product_id__patch"];
+        trace?: never;
+    };
+    "/api/products/{product_id}/matches/{item_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject Match
+         * @description Mark a match as wrong. It stops counting for everyone and never comes back. Rejecting it
+         *     again changes nothing.
+         */
+        post: operations["reject_match_api_products__product_id__matches__item_id__reject_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -458,7 +500,8 @@ export interface components {
         /**
          * PriceCheck
          * @description A product with a live deal and no local price that counts. `needed_nio` is the lowest
-         *     local price that would make it a Buy.
+         *     local price that would make it a Buy. With no weight and no estimate, shipping and the price
+         *     needed are empty: it needs a weight first (task 21).
          */
         PriceCheck: {
             /** Product Id */
@@ -468,13 +511,13 @@ export interface components {
             /** Amazon Usd */
             amazon_usd: string;
             /** Shipping Usd */
-            shipping_usd: string;
+            shipping_usd: string | null;
             /** Weight Lb */
             weight_lb: string | null;
             /** Weight Source */
             weight_source: string | null;
             /** Needed Nio */
-            needed_nio: string;
+            needed_nio: string | null;
             /** Deal Url */
             deal_url: string;
             /** Search Url */
@@ -484,6 +527,24 @@ export interface components {
         PriceChecks: {
             /** Items */
             items: components["schemas"]["PriceCheck"][];
+        };
+        /** ProductWeight */
+        ProductWeight: {
+            /** Product Id */
+            product_id: number;
+            /** Weight Lb */
+            weight_lb: string;
+            /** Weight Source */
+            weight_source: string;
+        };
+        /** Rejected */
+        Rejected: {
+            /** Product Id */
+            product_id: number;
+            /** Shop Item Id */
+            shop_item_id: number;
+            /** Rejected */
+            rejected: boolean;
         };
         /** Run */
         Run: {
@@ -571,6 +632,14 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * WeightChange
+         * @description Pounds, as text, from the Amazon page: "1.20".
+         */
+        WeightChange: {
+            /** Weight Lb */
+            weight_lb: string;
         };
     };
     responses: never;
@@ -858,6 +927,77 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_product_api_products__product_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: number;
+            };
+            cookie?: {
+                vendor_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeightChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductWeight"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_match_api_products__product_id__matches__item_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: number;
+                item_id: number;
+            };
+            cookie?: {
+                vendor_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rejected"];
+                };
             };
             /** @description Validation Error */
             422: {
