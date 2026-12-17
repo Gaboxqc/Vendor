@@ -19,13 +19,27 @@ afterEach(() => {
 
 describe("HealthPage", () => {
   it("shows the answer from /api/health", async () => {
-    const fetchMock = vi.fn<typeof fetch>(async () => Response.json({ status: "ok" }));
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      Response.json({ status: "ok", database: "ok" }),
+    );
     vi.stubGlobal("fetch", fetchMock);
 
     renderPage();
 
     expect(await screen.findByText("El servidor responde: ok")).toBeDefined();
+    expect(screen.getByText("La base de datos responde.")).toBeDefined();
     expect(fetchMock).toHaveBeenCalledWith("/api/health");
+  });
+
+  it("says so when the database does not answer", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>(async () => Response.json({ status: "ok", database: "down" })),
+    );
+
+    renderPage();
+
+    expect(await screen.findByText("La base de datos no responde.")).toBeDefined();
   });
 
   it("says it is asking while it waits", () => {

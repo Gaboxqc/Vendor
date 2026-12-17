@@ -91,7 +91,8 @@ Status: approved 16 December 2026.
 | Before task 2 | Install Git, Python and Node on the PC |
 | Done | Install Node.js and PostgreSQL 17 on the PC, for local development (decision 010) |
 | Task 4 | Turn on protection for `main` on GitHub |
-| Before task 6 | Create a Neon database and paste its address into Render's settings |
+| Done | Create a Neon database and paste its address into Render's settings |
+| Task 6 | In Render, set Auto-Deploy to "After CI Checks Pass" and the health check path to `/api/health` |
 | Before task 14 | Create a cron-job.org account |
 
 Passwords, database addresses and secrets go straight into Render, or into `.env` on the PC. Never in the chat, never in the repo.

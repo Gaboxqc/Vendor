@@ -64,3 +64,18 @@ jobs:
 
       - name: python run.py check
         run: python run.py check
+
+      # The image Render runs (task 6): it must build, migrate its database and serve both the API
+      # and the screens. The PC has no Docker, so only CI checks this.
+      - name: Build and try the Docker image
+        run: |
+          docker build -t vendor .
+          docker run -d --name vendor --network host -e PORT=8080 -e DATABASE_URL="$TEST_DATABASE_URL" vendor
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:8080/api/health > health.json && break
+            sleep 1
+          done
+          docker logs vendor
+          cat health.json
+          grep -q '"database":"ok"' health.json
+          curl -sf http://localhost:8080/ | grep -q '<div id="root">'

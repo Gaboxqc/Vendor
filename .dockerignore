@@ -1,4 +1,15 @@
 .git
 .github
+.idea
 *.md
 decisions
+spikes
+.env
+**/.venv
+**/node_modules
+**/dist
+**/__pycache__
+**/*.egg-info
+**/.mypy_cache
+**/.pytest_cache
+**/.ruff_cache

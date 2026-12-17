@@ -1,5 +1,6 @@
 export type Health = {
   status: string;
+  database: "ok" | "down";
 };
 
 /** Ask the API if it is running. Throws if it does not answer with 200. */
