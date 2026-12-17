@@ -51,7 +51,7 @@ Status: approved 16 December 2026.
   Done when: every endpoint except login and the search trigger answers 401 without a session.
 - [x] **16. Login screen and lockout.**
   Done when: the tenth wrong password blocks the account for 15 minutes, and a wrong user and a wrong password look the same.
-- [ ] **17. Cuenta.** Money available and password.
+- [x] **17. Cuenta.** Money available and password.
   Done when: lowering the money to $50 removes everything that costs more from Comprar.
 - [ ] **18. Administrar.** Create, reset, disable, and shared settings.
   Done when: a seller gets 403 on all of it, and disabling an account ends its session at once.

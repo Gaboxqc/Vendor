@@ -5,6 +5,7 @@ import secrets
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 
 import pytest
 from fastapi.testclient import TestClient
@@ -76,7 +77,7 @@ def test_login_gives_a_cookie_scripts_cannot_read(client: TestClient) -> None:
     response = client.post("/api/login", json={"username": "ana", "password": PASSWORD})
 
     assert response.status_code == 200
-    assert response.json() == {"username": "Ana", "is_admin": False, "money_usd": None}
+    assert response.json() == {"username": "Ana", "is_admin": False, "money_usd": "100.00"}
     cookie = response.headers["set-cookie"].lower()
     for part in ("httponly", "secure", "samesite=lax", "path=/", f"max-age={30 * 24 * 3600}"):
         assert part in cookie
@@ -343,6 +344,119 @@ def test_guesses_sent_together_are_all_counted(database: Engine) -> None:
 
 
 # Creating accounts
+
+
+# PATCH /api/me: money and password (task 17)
+
+
+def test_a_new_account_starts_with_100_dollars(database: Engine) -> None:
+    account_id = create_account(database, "luis", PASSWORD, NOW)
+
+    with Session(database) as session:
+        assert session.get_one(Account, account_id).money_usd == Decimal("100.00")
+
+
+def test_a_seller_changes_their_money(client: TestClient) -> None:
+    log_in(client)
+
+    response = client.patch("/api/me", json={"money_usd": "50"})
+
+    assert response.status_code == 200
+    assert response.json()["money_usd"] == "50.00"
+    assert client.get("/api/me").json()["money_usd"] == "50.00"
+
+
+@pytest.mark.parametrize(
+    "money", ["-1", "abc", "1.234", "100000", "", "NaN", "1e3", " 50", "\uff15\uff10"]
+)
+def test_money_that_looks_wrong_is_refused(client: TestClient, money: str) -> None:
+    log_in(client)
+
+    response = client.patch("/api/me", json={"money_usd": money})
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "money_looks_wrong"
+    assert client.get("/api/me").json()["money_usd"] == "100.00"
+
+
+def test_zero_and_the_most_are_allowed(client: TestClient) -> None:
+    log_in(client)
+
+    for money in ("0", "99999.99"):
+        assert client.patch("/api/me", json={"money_usd": money}).status_code == 200
+
+
+def test_a_change_with_nothing_in_it_is_refused(client: TestClient) -> None:
+    log_in(client)
+
+    response = client.patch("/api/me", json={})
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "nothing_to_change"
+
+
+def test_the_account_changed_is_always_the_sessions(
+    client: TestClient, database: Engine
+) -> None:
+    create_account(database, "bob", PASSWORD, NOW)
+    log_in(client)
+
+    client.patch("/api/me", json={"username": "bob", "id": 2, "money_usd": "1.00"})
+
+    with Session(database) as session:
+        rows = session.execute(select(Account.username, Account.money_usd)).all()
+    money = {name: amount for name, amount in rows}
+    assert money == {"Ana": Decimal("1.00"), "bob": Decimal("100.00")}
+
+
+def test_a_seller_changes_their_password(client: TestClient) -> None:
+    log_in(client)
+    new = secrets.token_urlsafe(12)
+
+    response = client.patch("/api/me", json={"current_password": PASSWORD, "new_password": new})
+
+    assert response.status_code == 200
+    assert client.get("/api/me").status_code == 200  # this browser stays in
+    assert log_in(client, password=PASSWORD) == 401
+    assert log_in(client, password=new) == 200
+
+
+def test_a_new_password_ends_the_other_sessions(client: TestClient) -> None:
+    phone = TestClient(app, base_url="https://testserver")
+    assert log_in(phone) == 200
+    log_in(client)
+
+    client.patch(
+        "/api/me", json={"current_password": PASSWORD, "new_password": secrets.token_urlsafe(12)}
+    )
+
+    assert phone.get("/api/me").status_code == 401
+    assert client.get("/api/me").status_code == 200
+
+
+@pytest.mark.parametrize("current", [None, "", "wrong-password"])
+def test_a_new_password_needs_the_current_one(client: TestClient, current: str | None) -> None:
+    log_in(client)
+
+    response = client.patch(
+        "/api/me", json={"current_password": current, "new_password": secrets.token_urlsafe(12),
+                         "money_usd": "1.00"}
+    )
+
+    assert response.status_code == 403
+    assert response.json()["code"] == "wrong_password"
+    assert client.get("/api/me").json()["money_usd"] == "100.00"  # nothing changed
+    assert log_in(client) == 200
+
+
+def test_a_short_new_password_is_refused(client: TestClient) -> None:
+    log_in(client)
+
+    response = client.patch("/api/me", json={"current_password": PASSWORD, "new_password": "short"})
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "password_too_short"
+    assert log_in(client) == 200
 
 
 def test_a_username_can_be_used_only_once(database: Engine) -> None:

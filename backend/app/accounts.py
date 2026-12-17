@@ -13,7 +13,7 @@ from decimal import Decimal
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
-from sqlalchemy import ColumnElement, Engine, delete, func, select
+from sqlalchemy import ColumnElement, Engine, delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.models import Account, LoginSession
@@ -24,6 +24,8 @@ LOCK_AFTER = 10  # wrong passwords
 LOCK_WINDOW = timedelta(minutes=15)  # counted within this long from the first of them
 LOCK_TIME = timedelta(minutes=15)
 USERNAME = re.compile(r"[a-z0-9._-]{1,50}")
+START_MONEY = Decimal("100.00")  # what a new account has to spend, as requirements.md says
+MAX_MONEY = Decimal("99999.99")  # the most the money column holds
 
 _hasher = PasswordHasher()
 # Checked when the username does not exist, so a wrong user takes as long as a wrong password.
@@ -41,7 +43,7 @@ class SignedIn:
     id: int
     username: str
     is_admin: bool
-    money_usd: Decimal | None
+    money_usd: Decimal
 
 
 def clean_username(username: str) -> str:
@@ -85,7 +87,7 @@ def create_account(
         if session.scalar(select(Account.id).where(_named(name))) is not None:
             raise AccountError(f"There is already an account called {name}.")
         account = Account(username=name, password_hash=password_hash, is_admin=is_admin,
-                          disabled=False, money_usd=None, failed_logins=0, created=now)
+                          disabled=False, money_usd=START_MONEY, failed_logins=0, created=now)
         session.add(account)
         session.commit()
         return account.id
@@ -157,3 +159,36 @@ def signed_in(engine: Engine, token: str, now: datetime) -> SignedIn | None:
             return None
         return SignedIn(id=account.id, username=account.username, is_admin=account.is_admin,
                         money_usd=account.money_usd)
+
+
+def set_money(engine: Engine, account_id: int, money_usd: Decimal) -> None:
+    """Change how much the seller has to spend. Whole cents, from $0 to MAX_MONEY."""
+    whole_cents = money_usd.is_finite() and money_usd == money_usd.quantize(Decimal("0.01"))
+    if not whole_cents or not Decimal(0) <= money_usd <= MAX_MONEY:
+        raise AccountError(f"The money must be between $0 and ${MAX_MONEY}, in whole cents.")
+    with Session(engine) as session:
+        session.execute(
+            update(Account).where(Account.id == account_id).values(money_usd=money_usd)
+        )
+        session.commit()
+
+
+class WrongPassword(AccountError):
+    """The current password given to change it is not the right one."""
+
+
+def change_password(
+    engine: Engine, account_id: int, current: str, new: str, keep_token: str
+) -> None:
+    """Change the seller's own password. Needs the current one, so a browser left open is not
+    enough to take the account. Every other session of the account ends; this one stays."""
+    with Session(engine) as session:
+        account = session.get(Account, account_id, with_for_update=True)
+        if account is None or not password_is_right(account.password_hash, current):
+            raise WrongPassword("The current password is wrong.")
+        account.password_hash = hash_password(new)
+        session.execute(
+            delete(LoginSession).where(LoginSession.account_id == account_id,
+                                       LoginSession.token_hash != token_hash(keep_token))
+        )
+        session.commit()

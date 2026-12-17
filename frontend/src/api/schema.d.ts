@@ -74,7 +74,7 @@ export interface paths {
         };
         /**
          * Get Me
-         * @description Who is logged in. Changing money or password arrives in task 17.
+         * @description Who is logged in, and how much money they have to spend.
          */
         get: operations["get_me_api_me_get"];
         put?: never;
@@ -82,7 +82,12 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Change Me
+         * @description Change your own money, password, or both. The account is the session's, never the
+         *     request's. A new password needs the current one, and ends every other session.
+         */
+        patch: operations["change_me_api_me_patch"];
         trace?: never;
     };
     "/api/finds": {
@@ -94,8 +99,7 @@ export interface paths {
         };
         /**
          * Get Finds
-         * @description Products to buy, with prices, maximum and profit. The money filter arrives with accounts
-         *     (task 17).
+         * @description Products to buy, with prices, maximum and profit, that the seller has the money for.
          */
         get: operations["get_finds_api_finds_get"];
         put?: never;
@@ -201,7 +205,19 @@ export interface components {
             /** Is Admin */
             is_admin: boolean;
             /** Money Usd */
-            money_usd: string | null;
+            money_usd: string;
+        };
+        /**
+         * MeChange
+         * @description Either or both: new money, or a new password with the current one.
+         */
+        MeChange: {
+            /** Money Usd */
+            money_usd?: string | null;
+            /** Current Password */
+            current_password?: string | null;
+            /** New Password */
+            new_password?: string | null;
         };
         /** Price */
         Price: {
@@ -378,6 +394,41 @@ export interface operations {
             };
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_me_api_me_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                vendor_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeChange"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

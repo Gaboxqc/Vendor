@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { getMe, logOut, retryWhileWaking } from "./api/client";
 import { ComprarPage } from "./pages/ComprarPage";
+import { CuentaPage } from "./pages/CuentaPage";
 import { LoginPage } from "./pages/LoginPage";
 import { forgetAccount, ME } from "./queryClient";
 import { useSlow } from "./useSlow";
@@ -11,6 +13,13 @@ type Props = {
   /** While it wakes up, ask again this often. */
   retryDelayMs?: number;
 };
+
+/** The screens a seller moves between with the header. */
+const SCREENS = [
+  { id: "comprar", label: "Comprar" },
+  { id: "cuenta", label: "Cuenta" },
+] as const;
+type Screen = (typeof SCREENS)[number]["id"];
 
 /** Asks who is logged in, then shows the login screen or the app. */
 export function App({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) {
@@ -24,9 +33,13 @@ export function App({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) {
   });
   const logout = useMutation({
     mutationFn: logOut,
-    onSuccess: () => forgetAccount(queryClient),
+    onSuccess: () => {
+      forgetAccount(queryClient);
+      setCurrent("comprar");
+    },
   });
   const slow = useSlow(me.isPending, wakeAfterMs);
+  const [current, setCurrent] = useState<Screen>("comprar");
 
   if (me.isPending || (me.isError && me.isFetching)) {
     return (
@@ -61,8 +74,21 @@ export function App({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) {
 
   return (
     <>
-      <header className="mx-auto flex max-w-2xl items-center justify-end gap-4 px-4 pt-4">
-        <span className="text-quiet">{me.data.username}</span>
+      <header className="mx-auto flex max-w-2xl flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-4">
+        <nav className="flex gap-2">
+          {SCREENS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-current={current === item.id ? "page" : undefined}
+              onClick={() => setCurrent(item.id)}
+              className="min-h-11 px-3 underline-offset-8 aria-[current=page]:underline"
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+        <span className="ml-auto text-quiet">{me.data.username}</span>
         <button
           type="button"
           disabled={logout.isPending}
@@ -77,7 +103,15 @@ export function App({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) {
           No se pudo salir. Inténtalo de nuevo.
         </p>
       )}
-      <ComprarPage wakeAfterMs={wakeAfterMs} retryDelayMs={retryDelayMs} />
+      {current === "cuenta" ? (
+        <CuentaPage me={me.data} />
+      ) : (
+        <ComprarPage
+          wakeAfterMs={wakeAfterMs}
+          retryDelayMs={retryDelayMs}
+          moneyUsd={me.data.money_usd}
+        />
+      )}
     </>
   );
 }

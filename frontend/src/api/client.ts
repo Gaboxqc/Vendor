@@ -4,6 +4,7 @@ import type { components } from "./schema";
 export type Find = components["schemas"]["Find"];
 export type Finds = components["schemas"]["Finds"];
 export type Me = components["schemas"]["Me"];
+export type MeChange = components["schemas"]["MeChange"];
 export type LocalPrice = components["schemas"]["Price"];
 export type Site = components["schemas"]["Site"];
 export type Sources = components["schemas"]["Sources"];
@@ -30,7 +31,7 @@ export function api(path: string): string {
   return `${import.meta.env.BASE_URL}api/${path}`;
 }
 
-async function request(method: "GET" | "POST", path: string, body?: unknown): Promise<Response> {
+async function request(method: "GET" | "POST" | "PATCH", path: string, body?: unknown): Promise<Response> {
   const init: RequestInit = { method };
   if (body !== undefined) {
     init.headers = { "Content-Type": "application/json" };
@@ -79,6 +80,11 @@ export async function getMe(): Promise<Me | null> {
 /** Start a session. A wrong user, a wrong password and a locked account all throw `wrong_login`. */
 export async function logIn(username: string, password: string): Promise<Me> {
   return (await (await request("POST", api("login"), { username, password })).json()) as Me;
+}
+
+/** Change your own money, password, or both. Returns the account as it is now. */
+export async function changeMe(change: MeChange): Promise<Me> {
+  return (await (await request("PATCH", api("me"), change)).json()) as Me;
 }
 
 /** End this browser's session. Already logged out counts as done. */

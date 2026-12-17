@@ -12,7 +12,9 @@ from sqlalchemy import Engine, or_, select
 from sqlalchemy.orm import Session
 
 from app import rule, weights
+from app.accounts import SignedIn
 from app.api import MANAGUA, get_clock, get_engine
+from app.api.login import current_account
 from app.models import Deal, Match, Product, ShopItem
 
 router = APIRouter()
@@ -64,7 +66,9 @@ def weight_of(product: Product) -> tuple[Decimal | None, str | None]:
     return (guess, weights.ESTIMATE) if guess is not None else (None, None)
 
 
-def find_products(session: Session, now: datetime) -> list[Find]:
+def find_products(session: Session, now: datetime, money_usd: Decimal) -> list[Find]:
+    """What is worth buying now with `money_usd` to spend: Amazon price plus shipping at most
+    that."""
     today = managua_date(now)
     deals: dict[int, Deal] = {}
     for deal in session.scalars(
@@ -109,6 +113,8 @@ def find_products(session: Session, now: datetime) -> list[Find]:
             or answer.profit_usd is None
         ):
             continue
+        if deal.price_usd + answer.shipping_usd > money_usd:
+            continue  # more than the seller has to spend
         finds.append(
             Find(
                 product_id=product.id, name=product.name, amazon_usd=money(deal.price_usd),
@@ -127,8 +133,8 @@ def find_products(session: Session, now: datetime) -> list[Find]:
 def get_finds(
     engine: Annotated[Engine, Depends(get_engine)],
     clock: Annotated[Callable[[], datetime], Depends(get_clock)],
+    account: Annotated[SignedIn, Depends(current_account)],
 ) -> Finds:
-    """Products to buy, with prices, maximum and profit. The money filter arrives with accounts
-    (task 17)."""
+    """Products to buy, with prices, maximum and profit, that the seller has the money for."""
     with Session(engine) as session:
-        return Finds(items=find_products(session, clock()))
+        return Finds(items=find_products(session, clock(), account.money_usd))

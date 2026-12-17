@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, func, select
 from sqlalchemy.orm import Session
 
-from app.accounts import create_account
+from app.accounts import create_account, set_money
 from app.api import get_clock, get_engine, get_readers
 from app.main import app
 from app.models import Deal, Match, Product, ShopItem, SourceRun
@@ -31,7 +31,8 @@ def client(database: Engine, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestCl
     app.dependency_overrides[get_clock] = lambda: lambda: NOW
     app.dependency_overrides[get_readers] = readers
     password = secrets.token_urlsafe(12)
-    create_account(database, "seller", password, NOW)
+    # Enough money for every example; the money filter has its own tests below.
+    set_money(database, create_account(database, "seller", password, NOW), Decimal("1000"))
     browser = TestClient(app, base_url="https://testserver")
     assert browser.post(
         "/api/login", json={"username": "seller", "password": password}
@@ -252,6 +253,51 @@ def test_finds_is_ordered_by_profit_and_uses_the_cheapest_deal(
 
     assert [i["product_id"] for i in items] == [big, small]
     assert items[1]["amazon_usd"] == "20.00"
+
+
+def change_money(client: TestClient, money: str) -> None:
+    response = client.patch("/api/me", json={"money_usd": money})
+    assert response.status_code == 200
+    assert response.json()["money_usd"] == money
+
+
+def test_lowering_the_money_to_50_removes_everything_that_costs_more(
+    client: TestClient, database: Engine
+) -> None:
+    cheap = add_find(database, "Anker Soundcore", amazon="40.00", local="3000.00")  # $48.40
+    exact = add_find(database, "Anker Life", amazon="41.60", local="3000.00")  # $50.00
+    add_find(database, "Anker Space", amazon="41.61", local="3000.00")  # $50.01
+    add_find(database)  # $99 plus $8.40 of shipping
+    assert len(finds(client)) == 4
+
+    change_money(client, "50.00")
+
+    assert sorted(i["product_id"] for i in finds(client)) == [cheap, exact]
+
+
+def test_the_money_counts_shipping(client: TestClient, database: Engine) -> None:
+    add_find(database)  # $99 plus $8.40 of shipping
+
+    change_money(client, "100.00")
+    assert finds(client) == []
+
+    change_money(client, "107.40")
+    assert len(finds(client)) == 1
+
+
+def test_one_sellers_money_does_not_change_anothers_list(
+    client: TestClient, database: Engine
+) -> None:
+    add_find(database)
+    password = secrets.token_urlsafe(12)
+    set_money(database, create_account(database, "other", password, NOW), Decimal("1000"))
+    other = TestClient(app, base_url="https://testserver")
+    other.post("/api/login", json={"username": "other", "password": password})
+
+    change_money(client, "50.00")
+
+    assert finds(client) == []
+    assert len(finds(other)) == 1
 
 
 # GET /api/sources

@@ -1,8 +1,10 @@
 """`POST /api/login`, `POST /api/logout` and `GET /api/me`. `current_account` is what every private
 endpoint depends on: no live session, no answer but 401."""
 
+import re
 from collections.abc import Callable
 from datetime import datetime
+from decimal import Decimal
 from typing import Annotated
 from urllib.parse import urlsplit
 
@@ -47,12 +49,24 @@ class Credentials(BaseModel):
 class Me(BaseModel):
     username: str
     is_admin: bool
-    money_usd: str | None
+    money_usd: str
 
 
 def me_of(account: SignedIn) -> Me:
-    money = f"{account.money_usd:.2f}" if account.money_usd is not None else None
-    return Me(username=account.username, is_admin=account.is_admin, money_usd=money)
+    return Me(username=account.username, is_admin=account.is_admin,
+              money_usd=f"{account.money_usd:.2f}")
+
+
+class MeChange(BaseModel):
+    """Either or both: new money, or a new password with the current one."""
+
+    money_usd: str | None = None
+    current_password: str | None = None
+    new_password: str | None = None
+
+
+# Dollars as text, as JSON carries money: "50", "50.5" or "50.25".
+MONEY_TEXT = re.compile(r"[0-9]{1,5}(\.[0-9]{1,2})?")
 
 
 @public.post("/login")
@@ -89,5 +103,40 @@ def logout(
 
 @private.get("/me")
 def get_me(account: Annotated[SignedIn, Depends(current_account)]) -> Me:
-    """Who is logged in. Changing money or password arrives in task 17."""
+    """Who is logged in, and how much money they have to spend."""
     return me_of(account)
+
+
+@private.patch("/me")
+def change_me(
+    change: MeChange,
+    account: Annotated[SignedIn, Depends(current_account)],
+    engine: Annotated[Engine, Depends(get_engine)],
+    clock: Annotated[Callable[[], datetime], Depends(get_clock)],
+    vendor_session: Annotated[str | None, Cookie()] = None,
+) -> Me:
+    """Change your own money, password, or both. The account is the session's, never the
+    request's. A new password needs the current one, and ends every other session."""
+    if change.money_usd is None and change.new_password is None:
+        raise ApiError(422, "nothing_to_change", "Send money_usd, new_password or both.")
+    money = None
+    if change.money_usd is not None:
+        if not MONEY_TEXT.fullmatch(change.money_usd):
+            raise ApiError(422, "money_looks_wrong",
+                           f"The money must be between $0 and ${accounts.MAX_MONEY}.")
+        money = Decimal(change.money_usd)
+    if change.new_password is not None:
+        if len(change.new_password) < accounts.MIN_PASSWORD:
+            raise ApiError(422, "password_too_short",
+                           f"The password needs at least {accounts.MIN_PASSWORD} characters.")
+        try:
+            accounts.change_password(engine, account.id, change.current_password or "",
+                                     change.new_password, vendor_session or "")
+        except accounts.WrongPassword as wrong:
+            raise ApiError(403, "wrong_password", str(wrong)) from wrong
+    if money is not None:
+        accounts.set_money(engine, account.id, money)
+    now = accounts.signed_in(engine, vendor_session or "", clock())
+    if now is None:
+        raise ApiError(401, "not_logged_in", "Log in first.")
+    return me_of(now)
