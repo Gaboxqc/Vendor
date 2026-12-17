@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-import { getFinds, isWakingUp } from "../api/client";
+import { getFinds, retryWhileWaking } from "../api/client";
 import { FindRow } from "../components/FindRow";
 import { SourcesNotice } from "../components/SourcesNotice";
+import { useSlow } from "../useSlow";
 
 type Props = {
   /** With no answer after this long, the server is probably waking up (decision 003). */
@@ -11,26 +11,16 @@ type Props = {
   retryDelayMs?: number;
 };
 
-const WAKE_RETRIES = 30;
-
 /** Comprar: what to buy now, most profit first. Tap a product for its prices and costs. */
 export function ComprarPage({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) {
   const finds = useQuery({
     queryKey: ["finds"],
     queryFn: getFinds,
-    retry: (failures, error) => isWakingUp(error) && failures < WAKE_RETRIES,
+    retry: retryWhileWaking,
     retryDelay: retryDelayMs,
   });
 
-  const [slow, setSlow] = useState(false);
-  useEffect(() => {
-    if (!finds.isPending) return;
-    const timer = setTimeout(() => setSlow(true), wakeAfterMs);
-    return () => {
-      clearTimeout(timer);
-      setSlow(false);
-    };
-  }, [finds.isPending, wakeAfterMs]);
+  const slow = useSlow(finds.isPending, wakeAfterMs);
 
   let body;
   // After "Reintentar", show that it is asking again instead of the old error.

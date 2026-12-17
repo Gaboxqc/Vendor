@@ -46,7 +46,7 @@ Everything is built and run on Gabriel's Windows PC (decision 10). The PC has Py
 
 | Table | Holds | Who sees it |
 |---|---|---|
-| `account` | username, password hash, is_admin, disabled, money_usd, failed logins, locked until | Own row. Admin sees the list, without money |
+| `account` | username, password hash, is_admin, disabled, money_usd, failed logins and when they started, locked until | Own row. Admin sees the list, without money |
 | `session` | hash of the token, account, expiry | Nobody |
 | `settings` | shipping, phone fee, margins, exchange rate. One row | All read, admin edits |
 | `product` | key, name, brand, category, is_phone, weight, weight_source | All |
