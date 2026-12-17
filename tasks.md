@@ -11,7 +11,7 @@ Status: approved 16 December 2026.
 
 ## Group 1: setup and CI
 
-- [ ] **2. Backend skeleton.** FastAPI with `GET /api/health`, `pytest`, `ruff`, strict `mypy`.
+- [x] **2. Backend skeleton.** FastAPI with `GET /api/health`, `pytest`, `ruff`, strict `mypy`.
   Done when: all four run with one command each and pass.
 - [ ] **3. React frontend skeleton.** React with TypeScript on Vite, Tailwind v4, TanStack Query, `vitest`, `oxlint`, and the dark look.
   Done when: one page shows the answer from `/api/health` in the approved colors and typeface.
