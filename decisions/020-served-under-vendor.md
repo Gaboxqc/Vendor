@@ -9,3 +9,5 @@ Gabriel wants Vendor at `gabrielmayorga.dev/vendor`. His personal site runs on V
 - The personal site leaves its own security headers off `/vendor`, so every answer carries `X-Content-Type-Options`, `X-Frame-Options` and `Referrer-Policy` from Vendor.
 - The plain Render address now serves only the API: its screens ask for files under `/vendor`. cron-job.org keeps calling it directly.
 - A sleeping Render still takes about a minute. Vercel waits for it; if Vercel gives up, the screens already retry 502, 503 and 504 while the server wakes up.
+
+Replaced on 18 December 2026 by decision 032: the screens moved to Vercel and the data to the Gabox API.

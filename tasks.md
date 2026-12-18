@@ -85,6 +85,19 @@ Status: approved 16 December 2026.
 
 **Checkpoint B, with family.** A relative logs in, finds a product, adds a price and records a purchase without help. Whatever confuses them gets fixed before version 1 is called done.
 
+## Group 7: move to Vercel and the Gabox API (decision 032)
+
+- [x] **28. Decision.** Write decision 032 and this group.
+  Done when: Gabriel approves the plan.
+- [ ] **29. Data in the Gabox API.** A `/vendor` section in `gabox-api` with Vendor's tables, logins and screen endpoints, and the two engine endpoints. Then a one-time copy of the live rows.
+  Done when: the API's tests cover every endpoint the screens call, and the copied accounts can log in.
+- [ ] **30. Search only on Render.** Render reads the sites and sends results to the API. No database, no screens.
+  Done when: a live search shows new deals in the API.
+- [ ] **31. Screens on Vercel.** A Vercel project built from `frontend/`.
+  Done when: the screens load from Vercel and log in through the API.
+- [ ] **32. Switch over.** Point the personal site's `/vendor` rewrites at Vercel and the API, check everything live, then remove the old API code from this repo.
+  Done when: a seller opens Vendor after a quiet hour and sees results in a few seconds.
+
 ## What only Gabriel can do
 
 | When | What |
