@@ -55,8 +55,8 @@ Everything is built and run on Gabriel's Windows PC (decision 10). The PC has Py
 | `shop_item` | shop, title, price, in stock, link, last seen | All |
 | `match` | product, shop_item, rejected | All |
 | `typed_price` | product, price, where seen, date typed, account | All, without the account |
-| `purchase` | account, product, quantity, paid, shipping, expected profit, date | Owner only |
-| `sale` | purchase, price, exchange rate, date. One row per unit | Owner only |
+| `purchase` | account, product, quantity, paid, shipping, expected profit, date. Money per unit | Owner only |
+| `sale` | purchase, price, exchange rate, cost of the sale, date. One row per unit | Owner only |
 | `source_run` | site, start, end, ok, count, message | All |
 
 Prices belong to a `product`, not to a deal. Deals expire and come back, and a price someone typed should survive that.

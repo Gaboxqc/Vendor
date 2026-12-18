@@ -19,6 +19,7 @@ from app.api import (
     prices,
     products,
     public_url,
+    purchases,
     search,
     sources,
 )
@@ -43,7 +44,8 @@ app.include_router(login.public, prefix="/api")
 app.include_router(search.router, prefix="/api")
 # Everything else answers 401 without a live session. New routers go here.
 for router in (
-    login.private, finds.router, prices.router, products.router, sources.router, admin.router
+    login.private, finds.router, prices.router, products.router, purchases.router,
+    sources.router, admin.router,
 ):
     app.include_router(router, prefix="/api", dependencies=[Depends(login.current_account)])
 

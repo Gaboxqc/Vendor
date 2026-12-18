@@ -117,3 +117,17 @@ def price_needed(
                  settings).verdict is not Verdict.BUY:
         needed += CENT
     return needed
+
+
+def real_profit(
+    price_nio: Decimal,
+    nio_per_usd: Decimal,
+    sale_cost_usd: Decimal,
+    shipping_usd: Decimal,
+    paid_usd: Decimal,
+) -> Decimal:
+    """What one sold unit really earned, in dollars: the same sum as the expected profit in
+    `decide`, with the real selling price and the price really paid."""
+    return (price_nio / nio_per_usd - sale_cost_usd - shipping_usd - paid_usd).quantize(
+        CENT, ROUND_HALF_UP
+    )

@@ -213,6 +213,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/purchases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Purchases
+         * @description Your own purchases, newest first, each with its sales and real profit.
+         */
+        get: operations["get_purchases_api_purchases_get"];
+        put?: never;
+        /**
+         * Post Purchase
+         * @description Record a purchase. Shipping comes from the product's weight, and the expected profit from
+         *     the rule with the price really paid and the local prices that count now.
+         */
+        post: operations["post_purchase_api_purchases_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/purchases/{purchase_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Purchase
+         * @description Delete one of your purchases, and its sales with it.
+         */
+        delete: operations["delete_purchase_api_purchases__purchase_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/purchases/{purchase_id}/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Sale
+         * @description Record one unit of a purchase as sold, and answer with the purchase. The exchange rate and
+         *     the cost of a sale are the settings' numbers now.
+         */
+        post: operations["post_sale_api_purchases__purchase_id__sales_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sales/{sale_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Sale
+         * @description Delete one of your sales. The unit counts as unsold again.
+         */
+        delete: operations["delete_sale_api_sales__sale_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sources": {
         parameters: {
             query?: never;
@@ -469,6 +555,32 @@ export interface components {
             confirm: boolean;
         };
         /**
+         * NewPurchase
+         * @description Units bought, with the price paid for each, in dollars, as text. `bought_on` is today in
+         *     Managua if left out.
+         */
+        NewPurchase: {
+            /** Product Id */
+            product_id: number;
+            /** Quantity */
+            quantity: number;
+            /** Paid Usd */
+            paid_usd: string;
+            /** Bought On */
+            bought_on?: string | null;
+        };
+        /**
+         * NewSale
+         * @description One unit sold, for a price in córdobas as text. `sold_on` is today in Managua if left
+         *     out.
+         */
+        NewSale: {
+            /** Price Nio */
+            price_nio: string;
+            /** Sold On */
+            sold_on?: string | null;
+        };
+        /**
          * Price
          * @description A local price that counts. From a shop, it has the shop's name, a link and `shop_item_id`.
          *     Typed by a seller, `source` says where it was seen (marketplace, encuentra24 or other_shop)
@@ -537,6 +649,43 @@ export interface components {
             /** Weight Source */
             weight_source: string;
         };
+        /**
+         * PurchaseOut
+         * @description A purchase with its sales. Money is per unit, except `real_profit_usd`, which adds up every
+         *     sale. `expected_profit_usd` is empty if no local price counted when it was bought.
+         */
+        PurchaseOut: {
+            /** Purchase Id */
+            purchase_id: number;
+            /** Product Id */
+            product_id: number;
+            /** Name */
+            name: string;
+            /** Quantity */
+            quantity: number;
+            /** Paid Usd */
+            paid_usd: string;
+            /** Shipping Usd */
+            shipping_usd: string;
+            /** Expected Profit Usd */
+            expected_profit_usd: string | null;
+            /**
+             * Bought On
+             * Format: date
+             */
+            bought_on: string;
+            /** Sold */
+            sold: number;
+            /** Real Profit Usd */
+            real_profit_usd: string;
+            /** Sales */
+            sales: components["schemas"]["SaleOut"][];
+        };
+        /** Purchases */
+        Purchases: {
+            /** Items */
+            items: components["schemas"]["PurchaseOut"][];
+        };
         /** Rejected */
         Rejected: {
             /** Product Id */
@@ -561,6 +710,24 @@ export interface components {
             count: number;
             /** Message */
             message: string;
+        };
+        /** SaleOut */
+        SaleOut: {
+            /** Sale Id */
+            sale_id: number;
+            /** Price Nio */
+            price_nio: string;
+            /** Nio Per Usd */
+            nio_per_usd: string;
+            /** Sale Cost Usd */
+            sale_cost_usd: string;
+            /**
+             * Sold On
+             * Format: date
+             */
+            sold_on: string;
+            /** Profit Usd */
+            profit_usd: string;
         };
         /** SearchStarted */
         SearchStarted: {
@@ -998,6 +1165,171 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Rejected"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_purchases_api_purchases_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                vendor_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Purchases"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_purchase_api_purchases_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                vendor_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPurchase"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_purchase_api_purchases__purchase_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                purchase_id: number;
+            };
+            cookie?: {
+                vendor_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_sale_api_purchases__purchase_id__sales_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                purchase_id: number;
+            };
+            cookie?: {
+                vendor_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewSale"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_sale_api_sales__sale_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sale_id: number;
+            };
+            cookie?: {
+                vendor_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
