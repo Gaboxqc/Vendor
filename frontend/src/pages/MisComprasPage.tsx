@@ -36,7 +36,7 @@ const dollars = (amountCents: number) => (amountCents / 100).toFixed(2);
  * A profit in words. Yellow is only for money earned ("Screens" in design.md): a loss is plain
  * text and says "pérdida", so color never carries meaning alone.
  */
-function Profit({ amount, label = "Ganas" }: { amount: string; label?: string }) {
+function Profit({ amount, label = "Ganás" }: { amount: string; label?: string }) {
   if (amount.startsWith("-")) {
     return <span>Pérdida de {usd(amount.slice(1))}</span>;
   }
@@ -111,7 +111,7 @@ function SaleForm({ purchaseId }: { purchaseId: number }) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (price.includes(",")) {
-      setHint("Escribe el precio sin comas, por ejemplo 5980.");
+      setHint("Escribí el precio sin comas, por ejemplo 5980.");
       return;
     }
     setHint(null);
@@ -318,7 +318,7 @@ export function MisComprasPage({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Prop
   } else if (purchases.isError) {
     body = (
       <div role="alert" className="py-6">
-        <p>No se pudo cargar la lista. Revisa tu conexión e inténtalo de nuevo.</p>
+        <p>No se pudo cargar la lista. Revisá tu conexión e intentalo de nuevo.</p>
         <button
           type="button"
           onClick={() => void purchases.refetch()}
@@ -331,7 +331,7 @@ export function MisComprasPage({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Prop
   } else if (purchases.data.items.length === 0) {
     body = (
       <p className="py-6 text-quiet">
-        Aún no tienes compras. Abre un producto en Comprar y toca «Guardar compra» cuando lo
+        Aún no tenés compras. Abrí un producto en Comprar y tocá «Guardar compra» cuando lo
         compres.
       </p>
     );
@@ -349,7 +349,7 @@ export function MisComprasPage({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Prop
     <main className={page}>
       <h1 className={title}>Mis compras</h1>
       <p className="mt-3 max-w-2xl text-lg text-quiet">
-        Lo que compraste y vendiste, con la ganancia real junto a la esperada. Solo tú lo ves.
+        Lo que compraste y vendiste, con la ganancia real junto a la esperada. Solo vos lo ves.
       </p>
       <div className="mt-8 border-t border-line">{body}</div>
     </main>

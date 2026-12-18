@@ -8,7 +8,7 @@ function problem(error: unknown): string {
   if (error instanceof ApiError && error.code === "no_price") {
     return "Este producto todavía no tiene precio local para el anuncio.";
   }
-  return "No se pudo cargar el texto. Revisa tu conexión e inténtalo de nuevo.";
+  return "No se pudo cargar el texto. Revisá tu conexión e intentalo de nuevo.";
 }
 
 /** Grow the box with its text, so a long name wrapped on a phone never hides the price. */
@@ -69,8 +69,8 @@ function Editor({ text }: { text: string }) {
         Copiar
       </button>
       <output className="mt-2 block">
-        {copied === "yes" && "Copiado. Pégalo en Marketplace."}
-        {copied === "no" && "No se pudo copiar. Mantén presionado el texto y cópialo."}
+        {copied === "yes" && "Copiado. Pegalo en Marketplace."}
+        {copied === "no" && "No se pudo copiar. Mantené presionado el texto y copialo."}
       </output>
     </>
   );

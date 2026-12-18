@@ -232,9 +232,11 @@ Not in the requirements, but needed:
 | Main color: main actions, the open screen, focus, and money earned | `#ffd23f`, with `#141517` text on it |
 | Typeface | Archivo (variable). Headings at its widest width, bold. Normal text at 16 px, digits of equal width |
 | Corners | Rounded: 0.75 rem on buttons and fields, 1.25 rem on panels |
+| Logo | One yellow stroke (`frontend/public/favicon.svg`, and `Logo` in `Wordmark.tsx`) |
+| Icons | Lucide, as a quiet aid next to words, never instead of them |
 
 - Each product has one line: grey for what it costs, yellow for the profit. Solid yellow means two or more local prices. Striped means only one.
 - One column of thin lines on a phone. Wide screens get up to 72 rem, and an open product shows its details in two columns. Details open under the product.
-- Buttons are at least 44 px tall. Color never carries meaning alone: profit always says "Ganas" or "Ganancia".
+- Buttons are at least 44 px tall. Color never carries meaning alone: profit always says "Ganás" or "Ganancia".
 - Someone who is not logged in sees the home page first: what Vendor does, a worked example, the steps, screenshots of the app and the buying rule. Its motion runs once and stops for anyone who asks for less motion.
 - Left out from the redesign: orders, the budget sentence and the "almost" list.

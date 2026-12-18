@@ -6,11 +6,11 @@ import { field, primary } from "../ui";
 function problem(error: Error): string {
   if (error instanceof ApiError) {
     if (error.code === "weight_looks_wrong") {
-      return "Escribe el peso en libras, más de 0 y hasta 200, por ejemplo 1.20.";
+      return "Escribí el peso en libras, más de 0 y hasta 200, por ejemplo 1.20.";
     }
     if (error.code === "not_found") return "Este producto ya no existe.";
   }
-  return "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.";
+  return "No se pudo guardar. Revisá tu conexión e intentalo de nuevo.";
 }
 
 type Props = {
@@ -44,7 +44,7 @@ export function WeightForm({ productId, weightLb, onSaved }: Props) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (weight.includes(",")) {
-      setHint("Usa punto para los decimales, por ejemplo 1.20.");
+      setHint("Usá punto para los decimales, por ejemplo 1.20.");
       return;
     }
     setHint(null);

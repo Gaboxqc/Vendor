@@ -28,11 +28,11 @@ const PLACES: { value: Where; label: string }[] = [
 function problem(error: Error): string {
   if (error instanceof ApiError) {
     if (error.code === "price_looks_wrong") {
-      return "Escribe el precio en córdobas, por ejemplo 6500 o 6500.50.";
+      return "Escribí el precio en córdobas, por ejemplo 6500 o 6500.50.";
     }
     if (error.code === "not_found") return "Esta oferta ya terminó. Ya no hace falta su precio.";
   }
-  return "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.";
+  return "No se pudo guardar. Revisá tu conexión e intentalo de nuevo.";
 }
 
 function isLow(error: Error | null): boolean {
@@ -131,7 +131,7 @@ function PriceCheckRow({ check }: { check: Priced }) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (price.includes(",")) {
-      setHint("Escribe el precio sin comas, por ejemplo 6500.");
+      setHint("Escribí el precio sin comas, por ejemplo 6500.");
       return;
     }
     setHint(null);
@@ -161,7 +161,7 @@ function PriceCheckRow({ check }: { check: Priced }) {
           </output>
           {undo.isError && (
             <p role="alert" className="mt-2">
-              No se pudo deshacer. Inténtalo de nuevo.
+              No se pudo deshacer. Intentalo de nuevo.
             </p>
           )}
           <button
@@ -222,7 +222,7 @@ function PriceCheckRow({ check }: { check: Priced }) {
           {save.isError && isLow(save.error) ? (
             <div role="alert" className="mt-3">
               <p>
-                ¿Seguro? Es menos del 60% del precio en Amazon. Revisa que sea de un producto nuevo
+                ¿Seguro? Es menos del 60% del precio en Amazon. Revisá que sea de un producto nuevo
                 y que no falte un cero.
               </p>
               <div className="mt-3 flex flex-wrap gap-3">
@@ -293,7 +293,7 @@ export function PreciosPage({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) 
   } else if (checks.isError) {
     body = (
       <div role="alert" className="py-6">
-        <p>No se pudo cargar la lista. Revisa tu conexión e inténtalo de nuevo.</p>
+        <p>No se pudo cargar la lista. Revisá tu conexión e intentalo de nuevo.</p>
         <button type="button" onClick={() => void checks.refetch()} className={`mt-4 ${button}`}>
           Reintentar
         </button>
@@ -323,8 +323,8 @@ export function PreciosPage({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) 
     <main className={page}>
       <h1 className={title}>Precios</h1>
       <p className="mt-3 max-w-2xl text-lg text-quiet">
-        Busca estos productos nuevos en Marketplace o Encuentra24 y escribe el precio más bajo que
-        veas. Si es el precio necesario o más, conviene comprarlo. Cada precio ayuda a todos, y
+        Buscá estos productos nuevos en Marketplace o Encuentra24 y escribí el precio más bajo que
+        veás. Si es el precio necesario o más, conviene comprarlo. Cada precio ayuda a todos, y
         nadie ve quién lo escribió.
       </p>
       <div className="mt-8 border-t border-line">{body}</div>

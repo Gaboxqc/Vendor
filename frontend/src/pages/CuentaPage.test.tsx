@@ -51,7 +51,7 @@ describe("CuentaPage", () => {
     stubPatch(() => Response.json(ana));
     renderCuenta();
     expect(value("Dólares")).toBe("100.00");
-    expect(screen.getByText(/Ahora tienes \$100\.00/)).toBeDefined();
+    expect(screen.getByText(/Ahora tenés \$100\.00/)).toBeDefined();
   });
 
   it("sends the money without a dollar sign or commas", async () => {
@@ -74,7 +74,7 @@ describe("CuentaPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
 
     expect((await screen.findByRole("alert")).textContent).toBe(
-      "Escribe una cantidad entre $0 y $99,999.99, con hasta dos decimales.",
+      "Escribí una cantidad entre $0 y $99,999.99, con hasta dos decimales.",
     );
   });
 
@@ -118,7 +118,7 @@ describe("CuentaPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
 
     expect((await screen.findByRole("alert")).textContent).toBe(
-      "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.",
+      "No se pudo guardar. Revisá tu conexión e intentalo de nuevo.",
     );
   });
 });

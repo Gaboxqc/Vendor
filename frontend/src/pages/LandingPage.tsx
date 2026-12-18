@@ -1,3 +1,13 @@
+import {
+  ArrowRight,
+  Calculator,
+  EyeOff,
+  LogIn,
+  Search,
+  ShoppingCart,
+  Store,
+  Wallet,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { Wordmark } from "../components/Wordmark";
 import comprarDesktop from "../assets/landing/comprar-desktop.jpg";
@@ -22,19 +32,23 @@ const EXAMPLE = {
 const STEPS = [
   {
     title: "Encuentra ofertas",
+    icon: Search,
     text: "Tres veces al día lee DealNews y guarda los descuentos de tecnología en Amazon.",
   },
   {
     title: "Busca el precio aquí",
-    text: "Lee Siman y Walmart Nicaragua. Si falta un precio de Marketplace, te pide que lo busques y lo escribas.",
+    icon: Store,
+    text: "Lee Siman y Walmart Nicaragua. Si falta un precio de Marketplace, te pide que lo busqués y lo escribás.",
   },
   {
     title: "Hace la cuenta",
+    icon: Calculator,
     text: "Envío a $7 por libra, o $35 por un teléfono. Vende 8% bajo el precio local más barato y resta $3 por vender.",
   },
   {
     title: "Te dice qué comprar",
-    text: "Solo aparece lo que deja al menos 25% de lo que gastas, y nunca menos de $15.",
+    icon: ShoppingCart,
+    text: "Solo aparece lo que deja al menos 25% de lo que gastás, y nunca menos de $15.",
   },
 ];
 
@@ -116,7 +130,7 @@ function Example() {
           </div>
         ))}
         <div>
-          <dt className="text-quiet">Ganas</dt>
+          <dt className="text-quiet">Ganás</dt>
           <dd className="display mt-1 text-3xl text-earned sm:text-4xl">
             <span aria-hidden="true">{dollars(profit)}</span>
             <span className="sr-only">{dollars(EXAMPLE.profit)}</span>
@@ -142,7 +156,12 @@ function Steps() {
               }}
             />
           </div>
-          <p className="display mt-6 text-5xl text-quiet">{index + 1}</p>
+          <div className="mt-6 flex items-center justify-between">
+            <p className="display text-5xl text-quiet">{index + 1}</p>
+            <span className="grid size-12 place-items-center rounded-2xl bg-panel text-earned">
+              <step.icon aria-hidden="true" className="size-6" />
+            </span>
+          </div>
           <h3 className="mt-4 text-xl font-semibold">{step.title}</h3>
           <p className="mt-2 text-quiet">{step.text}</p>
         </li>
@@ -169,7 +188,8 @@ export function LandingPage({ onEnter }: { onEnter: () => void }) {
               La regla
             </a>
           </nav>
-          <button type="button" onClick={onEnter} className={`ml-auto ${primary}`}>
+          <button type="button" onClick={onEnter} className={`ml-auto gap-2 ${primary}`}>
+            <LogIn aria-hidden="true" className="size-4" />
             Entrar
           </button>
         </div>
@@ -179,7 +199,7 @@ export function LandingPage({ onEnter }: { onEnter: () => void }) {
         <div className={`${wide} grid items-center gap-16 py-16 sm:py-24 lg:grid-cols-[1.15fr_1fr]`}>
           <div>
             <h1 className="display rise text-4xl sm:text-6xl xl:text-7xl">
-              Compra en Amazon solo lo que deja ganancia en Nicaragua.
+              Comprá en Amazon solo lo que deja ganancia en Nicaragua.
             </h1>
             <p
               className="rise mt-8 max-w-xl text-lg text-quiet sm:text-xl"
@@ -187,11 +207,12 @@ export function LandingPage({ onEnter }: { onEnter: () => void }) {
             >
               Vendor revisa ofertas de tecnología tres veces al día, las compara con lo que
               cuestan en tiendas de aquí y te dice cuáles valen la pena, cuánto cuesta traerlas y
-              cuánto ganas.
+              cuánto ganás.
             </p>
             <div className="rise mt-10 flex flex-wrap gap-3" style={{ animationDelay: "0.3s" }}>
-              <button type="button" onClick={onEnter} className={`${primary} px-7 text-lg`}>
+              <button type="button" onClick={onEnter} className={`${primary} gap-2 px-7 text-lg`}>
                 Entrar a Vendor
+                <ArrowRight aria-hidden="true" className="size-5" />
               </button>
               <a href="#como" className={`${button} px-7 text-lg`}>
                 Cómo funciona
@@ -209,7 +230,7 @@ export function LandingPage({ onEnter }: { onEnter: () => void }) {
               aria-hidden="true"
               className="float absolute -top-6 -left-8 hidden sm:block rounded-2xl bg-earned px-4 py-3 font-semibold text-on-earned shadow-xl shadow-black/40 sm:-left-16"
             >
-              Ganas $127.83
+              Ganás $127.83
             </p>
             <p
               aria-hidden="true"
@@ -227,7 +248,7 @@ export function LandingPage({ onEnter }: { onEnter: () => void }) {
             Cada oferta llega con la cuenta hecha.
           </h2>
           <p className="mt-6 max-w-2xl text-lg text-quiet">
-            Lo gris es lo que gastas. Lo amarillo es lo que queda para ti después de pagar el
+            Lo gris es lo que gastás. Lo amarillo es lo que queda para vos después de pagar el
             producto, el envío y la venta.
           </p>
           <div className="mt-12">
@@ -245,7 +266,7 @@ export function LandingPage({ onEnter }: { onEnter: () => void }) {
             Hecha para el teléfono y la computadora.
           </h2>
           <p className="mt-6 max-w-2xl text-lg text-quiet">
-            Toca un producto para ver sus precios, el envío y un texto listo para publicar en
+            Tocá un producto para ver sus precios, el envío y un texto listo para publicar en
             Marketplace.
           </p>
           <div className="mt-12">
@@ -298,17 +319,23 @@ export function LandingPage({ onEnter }: { onEnter: () => void }) {
             </div>
             <div className="flex flex-col justify-center gap-10">
               <div>
-                <h3 className="text-xl font-semibold">Tu negocio, tus números</h3>
+                <h3 className="flex items-center gap-3 text-xl font-semibold">
+                  <Wallet aria-hidden="true" className="size-5 text-earned" />
+                  Tu negocio, tus números
+                </h3>
                 <p className="mt-2 text-quiet">
                   Cada vendedor lleva su propio dinero, sus compras y sus ventas. Nadie ve lo que
                   compraste ni quién escribió un precio.
                 </p>
               </div>
               <div>
-                <h3 className="text-xl font-semibold">Lo que no hace</h3>
+                <h3 className="flex items-center gap-3 text-xl font-semibold">
+                  <EyeOff aria-hidden="true" className="size-5 text-earned" />
+                  Lo que no hace
+                </h3>
                 <p className="mt-2 text-quiet">
-                  No lee Amazon ni Facebook, no compra por ti y no publica nada. Los precios de
-                  Marketplace los escribes tú.
+                  No lee Amazon ni Facebook, no compra por vos y no publica nada. Los precios de
+                  Marketplace los escribís vos.
                 </p>
               </div>
             </div>
@@ -318,17 +345,18 @@ export function LandingPage({ onEnter }: { onEnter: () => void }) {
         <Section>
           <div className="flex flex-col items-start gap-8 rounded-panel bg-earned p-8 text-on-earned sm:p-14 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <h2 className="display text-3xl sm:text-5xl">¿Ya tienes cuenta?</h2>
+              <h2 className="display text-3xl sm:text-5xl">¿Ya tenés cuenta?</h2>
               <p className="mt-4 max-w-xl text-lg">
-                Las cuentas son por invitación. Si no tienes una, pídesela al administrador.
+                Las cuentas son por invitación. Si no tenés una, pedísela al administrador.
               </p>
             </div>
             <button
               type="button"
               onClick={onEnter}
-              className="inline-flex min-h-14 shrink-0 items-center rounded-control bg-on-earned px-8 text-lg font-semibold text-text transition-opacity hover:opacity-90"
+              className="inline-flex min-h-14 shrink-0 items-center gap-2 rounded-control bg-on-earned px-8 text-lg font-semibold text-text transition-opacity hover:opacity-90"
             >
               Entrar a Vendor
+              <ArrowRight aria-hidden="true" className="size-5" />
             </button>
           </div>
         </Section>

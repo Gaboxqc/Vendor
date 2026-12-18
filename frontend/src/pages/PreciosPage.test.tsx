@@ -256,7 +256,7 @@ describe("PreciosPage typing a price", () => {
 
     await typePrice("6,500");
 
-    expect(screen.getByText("Escribe el precio sin comas, por ejemplo 6500.")).toBeDefined();
+    expect(screen.getByText("Escribí el precio sin comas, por ejemplo 6500.")).toBeDefined();
     expect(sent(fetchMock, POST)).toHaveLength(0);
   });
 
@@ -268,7 +268,7 @@ describe("PreciosPage typing a price", () => {
     });
     renderPage();
     await typePrice("abc");
-    expect(await screen.findByText(/Escribe el precio en córdobas/)).toBeDefined();
+    expect(await screen.findByText(/Escribí el precio en córdobas/)).toBeDefined();
   });
 
   it("undoes a price just typed", async () => {

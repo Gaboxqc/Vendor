@@ -39,7 +39,7 @@ export function ComprarPage({ wakeAfterMs = 4000, retryDelayMs = 3000, moneyUsd 
   } else if (finds.isError) {
     body = (
       <div role="alert" className="py-6">
-        <p>No se pudo cargar la lista. Revisa tu conexión e inténtalo de nuevo.</p>
+        <p>No se pudo cargar la lista. Revisá tu conexión e intentalo de nuevo.</p>
         <button
           type="button"
           onClick={() => void finds.refetch()}

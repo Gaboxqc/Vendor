@@ -66,7 +66,7 @@ describe("MisComprasPage", () => {
     renderPage();
 
     const row = await screen.findByRole("button", { name: /JBL Charge 6/ });
-    expect(within(row).getByText("Ganas $53.43").className).toContain("text-earned");
+    expect(within(row).getByText("Ganás $53.43").className).toContain("text-earned");
     expect(within(row).getByText(/10 dic 2026 · vendidas 1 de 2 · cuesta \$107.40 c\/u/)).toBeDefined();
 
     await openPurchase();
@@ -195,7 +195,7 @@ describe("MisComprasPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Borrar compra" }));
     fireEvent.click(screen.getByRole("button", { name: "Sí, borrar" }));
 
-    expect(await screen.findByText(/Aún no tienes compras/)).toBeDefined();
+    expect(await screen.findByText(/Aún no tenés compras/)).toBeDefined();
   });
 
   it("says when the list fails, and tries again on request", async () => {

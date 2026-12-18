@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { ApiError, logIn } from "../api/client";
 import { ME } from "../queryClient";
@@ -9,7 +10,7 @@ function problem(error: Error): string {
     // A locked account gets this same answer on purpose (decision 019), so it says both.
     return "El usuario o la contraseña no son correctos. Después de 10 intentos fallidos, la cuenta se bloquea 15 minutos.";
   }
-  return "No se pudo contactar el servidor. Revisa tu conexión e inténtalo de nuevo.";
+  return "No se pudo contactar el servidor. Revisá tu conexión e intentalo de nuevo.";
 }
 
 /** Login: username and password. There is no sign-up; the admin creates accounts. */
@@ -31,12 +32,13 @@ export function LoginPage({ onBack }: { onBack?: () => void }) {
   return (
     <main className="mx-auto flex min-h-svh max-w-md flex-col justify-center px-4 py-10">
       {onBack && (
-        <button type="button" onClick={onBack} className={`self-start ${button}`}>
+        <button type="button" onClick={onBack} className={`self-start gap-2 ${button}`}>
+          <ArrowLeft aria-hidden="true" className="size-4" />
           Volver al inicio
         </button>
       )}
       <h1 className={`mt-8 ${title}`}>Vendor</h1>
-      <p className="mt-3 text-quiet">Entra con la cuenta que te dio el administrador.</p>
+      <p className="mt-3 text-quiet">Entrá con la cuenta que te dio el administrador.</p>
       <form
         onSubmit={submit}
         className="mt-8 rounded-panel border border-line p-6 sm:p-8"

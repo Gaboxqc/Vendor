@@ -27,14 +27,14 @@ function problem(error: Error): string {
       case "password_too_short":
         return "La contraseña necesita al menos 8 caracteres.";
       case "setting_looks_wrong":
-        return "Algún número no es válido. Usa punto para los decimales y no lo dejes vacío.";
+        return "Algún número no es válido. Usá punto para los decimales y no lo dejés vacío.";
       case "admin_only":
         return "Solo el administrador puede hacer esto.";
       case "not_found":
         return "Esa cuenta ya no existe. Recarga la página.";
     }
   }
-  return "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.";
+  return "No se pudo guardar. Revisá tu conexión e intentalo de nuevo.";
 }
 
 
@@ -110,7 +110,7 @@ function AccountLine({ account, isMe }: { account: AccountRow; isMe: boolean }) 
           {account.username}
         </span>
         <span className="text-quiet">
-          {isMe ? "Tú, administrador" : account.disabled ? "Desactivada" : "Vendedor"}
+          {isMe ? "Vos, administrador" : account.disabled ? "Desactivada" : "Vendedor"}
         </span>
         {!isMe && (
           <div className="ml-auto flex flex-wrap gap-2">

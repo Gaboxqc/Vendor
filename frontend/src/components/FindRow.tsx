@@ -89,7 +89,7 @@ function Shipping({ find }: { find: Find }) {
     <>
       {usd(find.shipping_usd)} por {find.weight_lb} lb
       {find.weight_source === "estimate" && (
-        <span className="block text-quiet">Peso estimado, revísalo en Amazon</span>
+        <span className="block text-quiet">Peso estimado, revisalo en Amazon</span>
       )}
     </>
   );
@@ -161,7 +161,7 @@ function LocalPriceRow({ productId, price }: { productId: number; price: LocalPr
       )}
       {failed && (
         <p role="alert" className="mb-2">
-          No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.
+          No se pudo guardar. Revisá tu conexión e intentalo de nuevo.
         </p>
       )}
     </li>
@@ -216,7 +216,7 @@ export function FindRow({ find }: { find: Find }) {
       >
         <span className="flex items-baseline justify-between gap-4">
           <span className="text-lg">{find.name}</span>
-          <span className="shrink-0 font-semibold text-earned">Ganas {usd(find.profit_usd)}</span>
+          <span className="shrink-0 font-semibold text-earned">Ganás {usd(find.profit_usd)}</span>
         </span>
         <span className="mt-1 block text-quiet">
           Cuesta {usd(cost(find))} · {priceCount}
@@ -245,7 +245,7 @@ export function FindRow({ find }: { find: Find }) {
                 Tu última venta: {nio(find.own_sale.price_nio)}
                 <span className="text-quiet"> · {day(find.own_sale.sold_on)}</span>
                 <span className="block text-quiet">
-                  Para ti cuenta tu venta, no los precios locales.
+                  Para vos cuenta tu venta, no los precios locales.
                 </span>
               </p>
             )}

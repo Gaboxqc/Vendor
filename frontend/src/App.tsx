@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { LogOut, Package, Settings, ShoppingCart, Tag, User } from "lucide-react";
 import { useState } from "react";
 import { getMe, logOut, retryWhileWaking } from "./api/client";
 import { AdministrarPage } from "./pages/AdministrarPage";
@@ -22,11 +23,11 @@ type Props = {
 
 /** The screens a seller moves between with the header. Administrar is only for the admin. */
 const SCREENS = [
-  { id: "comprar", label: "Comprar", adminOnly: false },
-  { id: "precios", label: "Precios", adminOnly: false },
-  { id: "compras", label: "Mis compras", adminOnly: false },
-  { id: "cuenta", label: "Cuenta", adminOnly: false },
-  { id: "administrar", label: "Administrar", adminOnly: true },
+  { id: "comprar", label: "Comprar", icon: ShoppingCart, adminOnly: false },
+  { id: "precios", label: "Precios", icon: Tag, adminOnly: false },
+  { id: "compras", label: "Mis compras", icon: Package, adminOnly: false },
+  { id: "cuenta", label: "Cuenta", icon: User, adminOnly: false },
+  { id: "administrar", label: "Administrar", icon: Settings, adminOnly: true },
 ] as const;
 type Screen = (typeof SCREENS)[number]["id"];
 
@@ -70,7 +71,7 @@ export function App({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) {
       <main className={page}>
         <h1 className={title}>Vendor</h1>
         <div role="alert" className="mt-8">
-          <p>No se pudo contactar el servidor. Revisa tu conexión e inténtalo de nuevo.</p>
+          <p>No se pudo contactar el servidor. Revisá tu conexión e intentalo de nuevo.</p>
           <button
             type="button"
             onClick={() => void me.refetch()}
@@ -104,8 +105,9 @@ export function App({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) {
                 type="button"
                 aria-current={current === item.id ? "page" : undefined}
                 onClick={() => setCurrent(item.id)}
-                className="min-h-11 shrink-0 px-3 text-quiet transition-colors hover:text-text aria-[current=page]:bg-earned aria-[current=page]:font-semibold aria-[current=page]:text-on-earned"
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 px-3 text-quiet transition-colors hover:text-text aria-[current=page]:bg-earned aria-[current=page]:font-semibold aria-[current=page]:text-on-earned"
               >
+                <item.icon aria-hidden="true" className="hidden size-4 sm:block" />
                 {item.label}
               </button>
             ))}
@@ -117,8 +119,9 @@ export function App({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) {
               type="button"
               disabled={logout.isPending}
               onClick={() => logout.mutate()}
-              className={button}
+              className={`gap-2 ${button}`}
             >
+              <LogOut aria-hidden="true" className="size-4" />
               Salir
             </button>
           </div>
@@ -126,7 +129,7 @@ export function App({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) {
       </header>
       {logout.isError && (
         <p role="alert" className="mx-auto max-w-6xl px-4 pt-2 sm:px-6 lg:px-8">
-          No se pudo salir. Inténtalo de nuevo.
+          No se pudo salir. Intentalo de nuevo.
         </p>
       )}
       {current === "precios" ? (

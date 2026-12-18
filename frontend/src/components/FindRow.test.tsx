@@ -137,12 +137,12 @@ describe("FindRow fixing mistakes", () => {
 
     fireEvent.change(field, { target: { value: "1,2" } });
     fireEvent.click(screen.getByRole("button", { name: "Guardar peso" }));
-    expect(screen.getByText("Usa punto para los decimales, por ejemplo 1.20.")).toBeDefined();
+    expect(screen.getByText("Usá punto para los decimales, por ejemplo 1.20.")).toBeDefined();
     expect(calls(fetchMock)).toEqual([]);
 
     fireEvent.change(field, { target: { value: "900" } });
     fireEvent.click(screen.getByRole("button", { name: "Guardar peso" }));
-    expect(await screen.findByText(/Escribe el peso en libras/)).toBeDefined();
+    expect(await screen.findByText(/Escribí el peso en libras/)).toBeDefined();
   });
 
   it("offers no weight to correct for a phone's flat fee", () => {
@@ -201,7 +201,7 @@ describe("FindRow own sale", () => {
 
     expect(screen.getByText(/según tu última venta/)).toBeDefined();
     expect(screen.getByText(/Tu última venta: C\$7,000.00/)).toBeDefined();
-    expect(screen.getByText("Para ti cuenta tu venta, no los precios locales.")).toBeDefined();
+    expect(screen.getByText("Para vos cuenta tu venta, no los precios locales.")).toBeDefined();
     expect(screen.queryByText("Precios locales")).toBeNull();
     expect(screen.getByTestId("profit-bar").dataset.striped).toBe("false");
   });
@@ -221,7 +221,7 @@ describe("FindRow listing text", () => {
     fireEvent.change(field, { target: { value: edited } });
     fireEvent.click(screen.getByRole("button", { name: "Copiar" }));
 
-    expect(await screen.findByText("Copiado. Pégalo en Marketplace.")).toBeDefined();
+    expect(await screen.findByText("Copiado. Pegalo en Marketplace.")).toBeDefined();
     expect(writeText).toHaveBeenCalledWith(edited);
   });
 

@@ -9,14 +9,14 @@ import { field, page, primary, subtitle, title } from "../ui";
 function problem(error: Error): string {
   if (error instanceof ApiError) {
     if (error.code === "money_looks_wrong") {
-      return "Escribe una cantidad entre $0 y $99,999.99, con hasta dos decimales.";
+      return "Escribí una cantidad entre $0 y $99,999.99, con hasta dos decimales.";
     }
     if (error.code === "wrong_password") return "La contraseña actual no es correcta.";
     if (error.code === "password_too_short") {
       return "La contraseña nueva necesita al menos 8 caracteres.";
     }
   }
-  return "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.";
+  return "No se pudo guardar. Revisá tu conexión e intentalo de nuevo.";
 }
 
 
@@ -43,7 +43,7 @@ function MoneyForm({ me }: { me: Me }) {
     <form onSubmit={submit} className="border-t border-line py-6">
       <h2 className={subtitle}>Dinero disponible</h2>
       <p className="mt-2 text-quiet">
-        Ahora tienes {usd(me.money_usd)}. Comprar solo muestra lo que cuesta eso o menos, con
+        Ahora tenés {usd(me.money_usd)}. Comprar solo muestra lo que cuesta eso o menos, con
         envío.
       </p>
       <label className="mt-4 block">

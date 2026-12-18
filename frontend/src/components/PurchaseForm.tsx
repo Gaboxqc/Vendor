@@ -10,7 +10,7 @@ export function purchaseProblem(error: Error): string {
   if (error instanceof ApiError) {
     switch (error.code) {
       case "price_looks_wrong":
-        return "Escribe el precio con punto para los centavos, por ejemplo 99.00.";
+        return "Escribí el precio con punto para los centavos, por ejemplo 99.00.";
       case "date_in_future":
         return "La fecha no puede ser después de hoy.";
       case "weight_needed":
@@ -20,10 +20,10 @@ export function purchaseProblem(error: Error): string {
       case "not_found":
         return "Esta compra ya no existe.";
       case "invalid_request":
-        return "Revisa los datos: la cantidad va de 1 a 99.";
+        return "Revisá los datos: la cantidad va de 1 a 99.";
     }
   }
-  return "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.";
+  return "No se pudo guardar. Revisá tu conexión e intentalo de nuevo.";
 }
 
 type Props = {

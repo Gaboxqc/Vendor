@@ -64,7 +64,7 @@ describe("AdministrarPage", () => {
     renderPage();
 
     const own = await line("Gabriel");
-    expect(within(own).getByText("Tú, administrador")).toBeDefined();
+    expect(within(own).getByText("Vos, administrador")).toBeDefined();
     expect(within(own).queryByRole("button")).toBeNull();
     const seller = await line("Ana");
     expect(within(seller).getByRole("button", { name: "Desactivar" })).toBeDefined();
@@ -185,7 +185,7 @@ describe("AdministrarPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Guardar ajustes" }));
 
     expect((await screen.findByRole("alert")).textContent).toBe(
-      "Algún número no es válido. Usa punto para los decimales y no lo dejes vacío.",
+      "Algún número no es válido. Usá punto para los decimales y no lo dejés vacío.",
     );
   });
 });

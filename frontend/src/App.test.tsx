@@ -60,7 +60,7 @@ describe("App", () => {
     renderApp();
     expect(
       await screen.findByRole("heading", {
-        name: "Compra en Amazon solo lo que deja ganancia en Nicaragua.",
+        name: "Comprá en Amazon solo lo que deja ganancia en Nicaragua.",
       }),
     ).toBeDefined();
     expect(screen.queryByRole("button", { name: "Salir" })).toBeNull();
@@ -117,7 +117,7 @@ describe("App", () => {
     renderApp();
     await typeLogin("ana", "a good password");
     expect((await screen.findByRole("alert")).textContent).toBe(
-      "No se pudo contactar el servidor. Revisa tu conexión e inténtalo de nuevo.",
+      "No se pudo contactar el servidor. Revisá tu conexión e intentalo de nuevo.",
     );
   });
 
@@ -243,7 +243,7 @@ describe("App", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Administrar" }));
 
     expect(await screen.findByRole("heading", { name: "Administrar" })).toBeDefined();
-    expect(await screen.findByText("Tú, administrador")).toBeDefined();
+    expect(await screen.findByText("Vos, administrador")).toBeDefined();
     expect(await screen.findByDisplayValue("36.6243")).toBeDefined();
   });
 

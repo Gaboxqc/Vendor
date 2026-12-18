@@ -32,7 +32,7 @@ Gabriel's PC is Windows and CI is Linux, so every command goes through one Pytho
 
 ## Conventions
 
-- Code, comments and documents in English. Everything the seller sees in Spanish.
+- Code, comments and documents in English. Everything the seller sees in Spanish, using vos as in Nicaragua: "comprá", "tenés", "revisá".
 - Money is `Decimal` in Python, `NUMERIC` in the database and text in JSON. Dates are UTC, shown in Managua time.
 - `rule.py` and `matching.py` never touch the network or the database. The buying rule exists only in `rule.py`.
 - An unclear match is no match.
