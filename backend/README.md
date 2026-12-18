@@ -26,6 +26,23 @@ The database is the PostgreSQL 17 installed on the PC (`winget install PostgreSQ
 | Tests | `python run.py test` | the top folder |
 | Linting | `ruff check .` | `backend` |
 | Types (strict) | `mypy` | `backend` |
+| Saves a copy of the live database into `backups/` | `python run.py backup` | the top folder |
+
+## Backup and restore
+
+Neon keeps only 6 hours of history, so once a month Gabriel saves a copy of the live database on the PC (decision 030).
+
+**Once:** copy the database address from Render's settings into `.env` as `LIVE_DATABASE_URL=...`. It never goes in the repo.
+
+**Every month:** run `python run.py backup` from the top folder. It saves `backups/vendor-<date>-<time>.dump`, which git ignores, and prints its size. The file holds every account and password hash: keep it somewhere private, such as a personal cloud folder, never on GitHub. A failed backup leaves no file.
+
+**To restore**, into the PostgreSQL on the PC (the programs are in `C:\Program Files\PostgreSQL\17\bin`):
+
+1. Create an empty database: `createdb -h localhost -U postgres -O vendor vendor_restored`, with the password `POSTGRES_SUPERUSER_PASSWORD` in `.env`.
+2. Load the file into it: `pg_restore --no-owner --no-privileges --exit-on-error -h localhost -U vendor -d vendor_restored backups\vendor-<date>-<time>.dump`, with the `vendor` password from `DATABASE_URL` in `.env`.
+3. In `.env`, change the database name at the end of `DATABASE_URL` from `vendor` to `vendor_restored`, and run `python run.py dev`. Every account logs in with its own password, as before.
+
+To put a backup back on Neon instead, create a new empty database in Neon's console, run step 2 with `-d` set to its address, and paste that address into Render's settings in place of the old one.
 
 ## The search schedule
 
