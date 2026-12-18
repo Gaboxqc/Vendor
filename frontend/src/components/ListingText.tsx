@@ -1,14 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { ApiError, getListing, retryWhileWaking } from "../api/client";
+import { button } from "../ui";
 
-const button = "min-h-11 border border-line px-4 disabled:text-quiet";
 
 function problem(error: unknown): string {
   if (error instanceof ApiError && error.code === "no_price") {
     return "Este producto todavía no tiene precio local para el anuncio.";
   }
-  return "No se pudo cargar el texto. Revisa tu conexión e inténtalo de nuevo.";
+  return "No se pudo cargar el texto. Revisá tu conexión e intentalo de nuevo.";
 }
 
 /** Grow the box with its text, so a long name wrapped on a phone never hides the price. */
@@ -63,14 +63,14 @@ function Editor({ text }: { text: string }) {
           setCopied(null);
           fitHeight(event.target);
         }}
-        className="mt-2 block w-full resize-none overflow-hidden border border-line bg-panel p-3"
+        className="mt-2 block w-full resize-none overflow-hidden border border-line bg-panel p-3 focus:border-earned"
       />
       <button type="button" onClick={() => void copy()} className={`mt-2 ${button}`}>
         Copiar
       </button>
       <output className="mt-2 block">
-        {copied === "yes" && "Copiado. Pégalo en Marketplace."}
-        {copied === "no" && "No se pudo copiar. Mantén presionado el texto y cópialo."}
+        {copied === "yes" && "Copiado. Pegalo en Marketplace."}
+        {copied === "no" && "No se pudo copiar. Mantené presionado el texto y copialo."}
       </output>
     </>
   );

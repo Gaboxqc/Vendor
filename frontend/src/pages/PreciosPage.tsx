@@ -13,6 +13,7 @@ import {
 import { nio, safeUrl, usd } from "../format";
 import { WeightForm } from "../components/WeightForm";
 import { useSlow } from "../useSlow";
+import { button, field, page, primary, title } from "../ui";
 
 type Where = NewPrice["where"];
 
@@ -22,18 +23,16 @@ const PLACES: { value: Where; label: string }[] = [
   { value: "other_shop", label: "Otra tienda" },
 ];
 
-const field = "mt-2 block min-h-11 w-full border border-line bg-panel px-3";
-const button = "min-h-11 border border-line px-5 disabled:text-quiet";
 
 /** The API's error codes in Spanish. Anything else means the server could not be reached. */
 function problem(error: Error): string {
   if (error instanceof ApiError) {
     if (error.code === "price_looks_wrong") {
-      return "Escribe el precio en córdobas, por ejemplo 6500 o 6500.50.";
+      return "Escribí el precio en córdobas, por ejemplo 6500 o 6500.50.";
     }
     if (error.code === "not_found") return "Esta oferta ya terminó. Ya no hace falta su precio.";
   }
-  return "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.";
+  return "No se pudo guardar. Revisá tu conexión e intentalo de nuevo.";
 }
 
 function isLow(error: Error | null): boolean {
@@ -132,7 +131,7 @@ function PriceCheckRow({ check }: { check: Priced }) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (price.includes(",")) {
-      setHint("Escribe el precio sin comas, por ejemplo 6500.");
+      setHint("Escribí el precio sin comas, por ejemplo 6500.");
       return;
     }
     setHint(null);
@@ -162,7 +161,7 @@ function PriceCheckRow({ check }: { check: Priced }) {
           </output>
           {undo.isError && (
             <p role="alert" className="mt-2">
-              No se pudo deshacer. Inténtalo de nuevo.
+              No se pudo deshacer. Intentalo de nuevo.
             </p>
           )}
           <button
@@ -223,7 +222,7 @@ function PriceCheckRow({ check }: { check: Priced }) {
           {save.isError && isLow(save.error) ? (
             <div role="alert" className="mt-3">
               <p>
-                ¿Seguro? Es menos del 60% del precio en Amazon. Revisa que sea de un producto nuevo
+                ¿Seguro? Es menos del 60% del precio en Amazon. Revisá que sea de un producto nuevo
                 y que no falte un cero.
               </p>
               <div className="mt-3 flex flex-wrap gap-3">
@@ -254,7 +253,7 @@ function PriceCheckRow({ check }: { check: Priced }) {
                   {problem(save.error)}
                 </p>
               )}
-              <button type="submit" disabled={save.isPending} className={`mt-3 ${button}`}>
+              <button type="submit" disabled={save.isPending} className={`mt-3 ${primary}`}>
                 Guardar
               </button>
             </>
@@ -294,7 +293,7 @@ export function PreciosPage({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) 
   } else if (checks.isError) {
     body = (
       <div role="alert" className="py-6">
-        <p>No se pudo cargar la lista. Revisa tu conexión e inténtalo de nuevo.</p>
+        <p>No se pudo cargar la lista. Revisá tu conexión e intentalo de nuevo.</p>
         <button type="button" onClick={() => void checks.refetch()} className={`mt-4 ${button}`}>
           Reintentar
         </button>
@@ -308,7 +307,7 @@ export function PreciosPage({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) 
     );
   } else {
     body = (
-      <ul>
+      <ul className="grid gap-x-16 lg:grid-cols-2">
         {checks.data.items.map((check) => (
           isPriced(check) ? (
             <PriceCheckRow key={check.product_id} check={check} />
@@ -321,14 +320,14 @@ export function PreciosPage({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) 
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-8 sm:py-10">
-      <h1 className="text-5xl font-light">Precios</h1>
-      <p className="mt-2 text-quiet">
-        Busca estos productos nuevos en Marketplace o Encuentra24 y escribe el precio más bajo que
-        veas. Si es el precio necesario o más, conviene comprarlo. Cada precio ayuda a todos, y
+    <main className={page}>
+      <h1 className={title}>Precios</h1>
+      <p className="mt-3 max-w-2xl text-lg text-quiet">
+        Buscá estos productos nuevos en Marketplace o Encuentra24 y escribí el precio más bajo que
+        veás. Si es el precio necesario o más, conviene comprarlo. Cada precio ayuda a todos, y
         nadie ve quién lo escribió.
       </p>
-      <div className="mt-6 border-t border-line">{body}</div>
+      <div className="mt-8 border-t border-line">{body}</div>
     </main>
   );
 }

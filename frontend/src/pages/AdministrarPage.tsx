@@ -11,6 +11,7 @@ import {
   type Me,
   type SharedSettings,
 } from "../api/client";
+import { button, field, page, primary, subtitle, title } from "../ui";
 
 const ACCOUNTS = ["accounts"] as const;
 const SETTINGS = ["settings"] as const;
@@ -26,18 +27,16 @@ function problem(error: Error): string {
       case "password_too_short":
         return "La contraseña necesita al menos 8 caracteres.";
       case "setting_looks_wrong":
-        return "Algún número no es válido. Usa punto para los decimales y no lo dejes vacío.";
+        return "Algún número no es válido. Usá punto para los decimales y no lo dejés vacío.";
       case "admin_only":
         return "Solo el administrador puede hacer esto.";
       case "not_found":
         return "Esa cuenta ya no existe. Recarga la página.";
     }
   }
-  return "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.";
+  return "No se pudo guardar. Revisá tu conexión e intentalo de nuevo.";
 }
 
-const field = "mt-2 block min-h-11 w-full border border-line bg-panel px-3";
-const button = "min-h-11 border border-line px-5 disabled:text-quiet";
 
 /** A new password for someone who forgot theirs. Ends their sessions and lifts a lockout. */
 function ResetPassword({ account, onDone }: { account: AccountRow; onDone: () => void }) {
@@ -81,7 +80,7 @@ function ResetPassword({ account, onDone }: { account: AccountRow; onDone: () =>
         </output>
       )}
       <div className="mt-4 flex flex-wrap gap-2">
-        <button type="submit" disabled={save.isPending} className={button}>
+        <button type="submit" disabled={save.isPending} className={primary}>
           {save.isPending ? "Guardando…" : "Guardar contraseña"}
         </button>
         <button type="button" onClick={onDone} className={button}>
@@ -111,7 +110,7 @@ function AccountLine({ account, isMe }: { account: AccountRow; isMe: boolean }) 
           {account.username}
         </span>
         <span className="text-quiet">
-          {isMe ? "Tú, administrador" : account.disabled ? "Desactivada" : "Vendedor"}
+          {isMe ? "Vos, administrador" : account.disabled ? "Desactivada" : "Vendedor"}
         </span>
         {!isMe && (
           <div className="ml-auto flex flex-wrap gap-2">
@@ -165,7 +164,7 @@ function NewAccountForm() {
 
   return (
     <form onSubmit={submit} className="border-t border-line py-6">
-      <h3 className="text-xl font-light">Cuenta nueva</h3>
+      <h3 className="display text-xl">Cuenta nueva</h3>
       <label className="mt-4 block">
         Nombre de usuario
         <input
@@ -212,7 +211,7 @@ function NewAccountForm() {
           Cuenta creada para {save.data.username}. Dale su contraseña.
         </output>
       )}
-      <button type="submit" disabled={save.isPending} className={`mt-6 ${button}`}>
+      <button type="submit" disabled={save.isPending} className={`mt-6 ${primary}`}>
         {save.isPending ? "Creando…" : "Crear cuenta"}
       </button>
     </form>
@@ -249,8 +248,8 @@ function AccountsSection({ me }: { me: Me }) {
   }
 
   return (
-    <section className="py-6">
-      <h2 className="text-2xl font-light">Cuentas</h2>
+    <section className="border-t border-line py-6">
+      <h2 className={subtitle}>Cuentas</h2>
       <p className="mt-2 text-quiet">
         Desactivar una cuenta cierra su sesión al instante. Una contraseña nueva también.
       </p>
@@ -327,7 +326,7 @@ function SettingsForm({ saved }: { saved: SharedSettings }) {
       {save.isSuccess && (
         <output className="mt-4 block">Guardado. Comprar ya usa estos números para todos.</output>
       )}
-      <button type="submit" disabled={save.isPending || unchanged} className={`mt-6 ${button}`}>
+      <button type="submit" disabled={save.isPending || unchanged} className={`mt-6 ${primary}`}>
         {save.isPending ? "Guardando…" : "Guardar ajustes"}
       </button>
     </form>
@@ -355,7 +354,7 @@ function SettingsSection() {
 
   return (
     <section className="border-t border-line py-6">
-      <h2 className="text-2xl font-light">Ajustes</h2>
+      <h2 className={subtitle}>Ajustes</h2>
       <p className="mt-2 text-quiet">
         Los números de la regla de compra. Son los mismos para todos los vendedores.
       </p>
@@ -367,9 +366,9 @@ function SettingsSection() {
 /** Administrar: accounts and shared settings. Only the admin sees it. */
 export function AdministrarPage({ me }: { me: Me }) {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-8 sm:py-10">
-      <h1 className="text-5xl font-light">Administrar</h1>
-      <div className="mt-6">
+    <main className={page}>
+      <h1 className={title}>Administrar</h1>
+      <div className="mt-8 grid gap-x-16 lg:grid-cols-2 lg:items-start">
         <AccountsSection me={me} />
         <SettingsSection />
       </div>

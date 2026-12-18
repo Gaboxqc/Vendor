@@ -16,7 +16,7 @@ export function SourcesNotice() {
   if (broken.length === 0) return null;
 
   return (
-    <output className="mt-6 block border-y border-line py-2 text-quiet">
+    <output className="mt-6 block rounded-panel border border-line bg-panel px-5 py-3 text-quiet">
       {broken.map((site) => (
         <span key={site.site} className="block py-1">
           {site.last_good_read === null

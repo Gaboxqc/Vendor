@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getHealth } from "../api/client";
+import { title } from "../ui";
 
 /** Shows whether the API and the database answer. The first page, until the real screens arrive. */
 export function HealthPage() {
@@ -21,7 +22,7 @@ export function HealthPage() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="text-5xl font-light">Vendor</h1>
+      <h1 className={title}>Vendor</h1>
       <output className="mt-8 block border-y border-line py-4">
         {message}
         {database && <span className="mt-2 block">{database}</span>}

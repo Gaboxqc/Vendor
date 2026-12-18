@@ -147,7 +147,7 @@ describe("ComprarPage states", () => {
 
     const alert = await screen.findByRole("alert");
     expect(
-      within(alert).getByText("No se pudo cargar la lista. Revisa tu conexión e inténtalo de nuevo."),
+      within(alert).getByText("No se pudo cargar la lista. Revisá tu conexión e intentalo de nuevo."),
     ).toBeDefined();
     // A 500 is not a server waking up, so it is not retried by itself.
     expect(fetchMock.mock.calls.filter(([url]) => url === "/vendor/api/finds")).toHaveLength(1);
@@ -167,7 +167,7 @@ describe("ComprarPage list", () => {
       expect.stringContaining("JBL Charge 6"),
       expect.stringContaining("Samsung Galaxy A57 128GB"),
     ]);
-    expect(within(rows[0]!).getByText("Ganas $52.88")).toBeDefined();
+    expect(within(rows[0]!).getByText("Ganás $52.88")).toBeDefined();
     expect(within(rows[0]!).getByText("Cuesta $107.40 · 2 precios locales")).toBeDefined();
     expect(within(rows[1]!).getByText("Cuesta $235.00 · 1 precio local")).toBeDefined();
   });
@@ -190,7 +190,7 @@ describe("ComprarPage list", () => {
     // 14:05 UTC is 8:05 in Managua.
     expect(screen.getByText("Leído el 17 dic 2026, 8:05 a. m.")).toBeDefined();
     expect(screen.getByText(/\$8\.40 por 1\.20 lb/)).toBeDefined();
-    expect(screen.getByText("Peso estimado, revísalo en Amazon")).toBeDefined();
+    expect(screen.getByText("Peso estimado, revisalo en Amazon")).toBeDefined();
     expect(screen.getByText("$119.82")).toBeDefined();
     expect(screen.getByText("C$5,980.00")).toBeDefined();
     expect(screen.getByText("Siman: C$6,500.00")).toBeDefined();
@@ -209,7 +209,7 @@ describe("ComprarPage list", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Galaxy/ }));
 
     expect(screen.getByText(/tarifa fija de teléfono/)).toBeDefined();
-    expect(screen.queryByText("Peso estimado, revísalo en Amazon")).toBeNull();
+    expect(screen.queryByText("Peso estimado, revisalo en Amazon")).toBeNull();
     expect(screen.getByText("Walmart: C$12,000.00")).toBeDefined();
     expect(screen.queryByRole("link", { name: "Ver en Walmart" })).toBeNull();
   });
@@ -237,7 +237,7 @@ describe("ComprarPage list", () => {
     stubApi([Response.json({ items: [{ ...charge, weight_source: "seller" }] })]);
     renderPage();
     fireEvent.click(await screen.findByRole("button", { name: /JBL Charge 6/ }));
-    expect(screen.queryByText("Peso estimado, revísalo en Amazon")).toBeNull();
+    expect(screen.queryByText("Peso estimado, revisalo en Amazon")).toBeNull();
   });
 });
 

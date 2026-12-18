@@ -5,8 +5,8 @@ import { day, moment, nio, safeUrl, usd } from "../format";
 import { ListingText } from "./ListingText";
 import { PurchaseForm } from "./PurchaseForm";
 import { WeightForm } from "./WeightForm";
+import { button } from "../ui";
 
-const button = "min-h-11 border border-line px-4 disabled:text-quiet";
 
 /** Amazon price plus shipping, in cents, so text money is added without floats. */
 function costCents(find: Find): number {
@@ -29,12 +29,12 @@ function ProfitBar({ find }: { find: Find }) {
   const profitShare = Math.max(4, Math.round((profit / Math.max(1, spent + profit)) * 100));
   const striped = !find.own_sale && find.prices.length < 2;
   return (
-    <div aria-hidden="true" className="mt-3 flex h-2 w-full overflow-hidden">
-      <div className="bg-quiet/60" style={{ width: `${100 - profitShare}%` }} />
+    <div aria-hidden="true" className="mt-4 flex h-2 w-full gap-1">
+      <div className="rounded-full bg-cost" style={{ width: `${100 - profitShare}%` }} />
       <div
         data-testid="profit-bar"
         data-striped={striped}
-        className={striped ? "" : "bg-earned"}
+        className={striped ? "rounded-full" : "rounded-full bg-earned"}
         style={{
           width: `${profitShare}%`,
           backgroundImage: striped
@@ -89,7 +89,7 @@ function Shipping({ find }: { find: Find }) {
     <>
       {usd(find.shipping_usd)} por {find.weight_lb} lb
       {find.weight_source === "estimate" && (
-        <span className="block text-quiet">Peso estimado, revísalo en Amazon</span>
+        <span className="block text-quiet">Peso estimado, revisalo en Amazon</span>
       )}
     </>
   );
@@ -161,7 +161,7 @@ function LocalPriceRow({ productId, price }: { productId: number; price: LocalPr
       )}
       {failed && (
         <p role="alert" className="mb-2">
-          No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.
+          No se pudo guardar. Revisá tu conexión e intentalo de nuevo.
         </p>
       )}
     </li>
@@ -206,17 +206,17 @@ export function FindRow({ find }: { find: Find }) {
       : `${find.prices.length} precios locales`;
 
   return (
-    <li className="border-b border-line">
+    <li className="border-b border-line py-2">
       <button
         type="button"
         aria-expanded={open}
         aria-controls={detailsId}
         onClick={() => setOpen(!open)}
-        className="block min-h-11 w-full py-4 text-left"
+        className="-mx-4 block min-h-11 w-[calc(100%+2rem)] rounded-panel px-4 py-4 text-left transition-colors hover:bg-panel aria-expanded:bg-panel"
       >
         <span className="flex items-baseline justify-between gap-4">
           <span className="text-lg">{find.name}</span>
-          <span className="shrink-0 text-earned">Ganas {usd(find.profit_usd)}</span>
+          <span className="shrink-0 font-semibold text-earned">Ganás {usd(find.profit_usd)}</span>
         </span>
         <span className="mt-1 block text-quiet">
           Cuesta {usd(cost(find))} · {priceCount}
@@ -225,47 +225,50 @@ export function FindRow({ find }: { find: Find }) {
       </button>
 
       {open && (
-        <div id={detailsId} className="pb-6">
-          <dl>
-            <Detail label="Precio en Amazon">
-              {usd(find.amazon_usd)}
-              <span className="block text-quiet">Leído el {moment(find.deal_seen_at)}</span>
-            </Detail>
-            <ShippingDetail find={find} />
-            <Detail label="Precio máximo para comprar">{usd(find.max_usd)}</Detail>
-            <Detail label="Precio de venta">{nio(find.sell_nio)}</Detail>
-            <Detail label="Ganancia">
-              <span className="text-earned">{usd(find.profit_usd)}</span>
-            </Detail>
-          </dl>
+        <div id={detailsId} className="grid gap-x-16 pt-2 pb-6 lg:grid-cols-2">
+          <div>
+            <dl>
+              <Detail label="Precio en Amazon">
+                {usd(find.amazon_usd)}
+                <span className="block text-quiet">Leído el {moment(find.deal_seen_at)}</span>
+              </Detail>
+              <ShippingDetail find={find} />
+              <Detail label="Precio máximo para comprar">{usd(find.max_usd)}</Detail>
+              <Detail label="Precio de venta">{nio(find.sell_nio)}</Detail>
+              <Detail label="Ganancia">
+                <span className="text-earned">{usd(find.profit_usd)}</span>
+              </Detail>
+            </dl>
 
-          {find.own_sale && (
-            <p className="mt-4">
-              Tu última venta: {nio(find.own_sale.price_nio)}
-              <span className="text-quiet"> · {day(find.own_sale.sold_on)}</span>
-              <span className="block text-quiet">
-                Para ti cuenta tu venta, no los precios locales.
-              </span>
-            </p>
-          )}
-          {find.prices.length > 0 && <h3 className="mt-4 text-quiet">Precios locales</h3>}
-          <ul>
-            {find.prices.map((price) => (
-              <LocalPriceRow
-                key={price.shop_item_id ?? `typed-${price.typed_price_id}`}
-                productId={find.product_id}
-                price={price}
-              />
-            ))}
-          </ul>
+            {find.own_sale && (
+              <p className="mt-4">
+                Tu última venta: {nio(find.own_sale.price_nio)}
+                <span className="text-quiet"> · {day(find.own_sale.sold_on)}</span>
+                <span className="block text-quiet">
+                  Para vos cuenta tu venta, no los precios locales.
+                </span>
+              </p>
+            )}
+            {find.prices.length > 0 && <h3 className="mt-4 text-quiet">Precios locales</h3>}
+            <ul>
+              {find.prices.map((price) => (
+                <LocalPriceRow
+                  key={price.shop_item_id ?? `typed-${price.typed_price_id}`}
+                  productId={find.product_id}
+                  price={price}
+                />
+              ))}
+            </ul>
 
-          <div className="mt-2">
-            <ExternalLink url={find.deal_url}>Ver la oferta</ExternalLink>
+            <div className="mt-2">
+              <ExternalLink url={find.deal_url}>Ver la oferta</ExternalLink>
+            </div>
           </div>
+          <div>
+            <ListingText productId={find.product_id} />
 
-          <ListingText productId={find.product_id} />
-
-          <PurchaseForm productId={find.product_id} amazonUsd={find.amazon_usd} />
+            <PurchaseForm productId={find.product_id} amazonUsd={find.amazon_usd} />
+          </div>
         </div>
       )}
     </li>

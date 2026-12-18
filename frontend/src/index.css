@@ -1,25 +1,129 @@
 @import "tailwindcss";
-@import "@fontsource/archivo/300.css";
-@import "@fontsource/archivo/400.css";
+@import "@fontsource-variable/archivo/wdth.css";
 
-/* The approved dark look, from "Screens" in design.md. Only these colors exist. */
+/* The dark look, from "Screens" in design.md. Only these colors exist. */
 @theme {
   --color-*: initial;
-  --color-background: #18191c;
-  --color-panel: #212327;
-  --color-line: #34373d;
-  --color-text: #ededea;
-  --color-quiet: #a3a6ad;
-  /* Money earned, and nothing else. */
-  --color-earned: #ffd58a;
+  --color-background: #141517;
+  --color-panel: #1c1e21;
+  --color-raised: #24272b;
+  --color-line: #2e3136;
+  --color-text: #f3f1ea;
+  --color-quiet: #9b9fa7;
+  --color-cost: #5b5f66;
+  /* The main color: actions, the open screen, focus, and money earned. */
+  --color-earned: #ffd23f;
+  /* Text on yellow. */
+  --color-on-earned: #141517;
 
-  --font-sans: "Archivo", system-ui, sans-serif;
+  --font-sans: "Archivo Variable", "Archivo", system-ui, sans-serif;
+
+  --radius-control: 0.75rem;
+  --radius-panel: 1.25rem;
 }
 
-html {
-  font-size: 16px;
+/* Headings: Archivo at its widest, bold and tight. */
+@utility display {
+  font-stretch: 125%;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
 }
 
-body {
-  @apply bg-background text-text font-sans;
+@layer base {
+  html {
+    font-size: 16px;
+  }
+
+  body {
+    @apply bg-background text-text font-sans antialiased;
+    /* Prices line up when every digit has the same width. */
+    font-variant-numeric: tabular-nums;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    border-radius: var(--radius-control);
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-earned);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-earned);
+    color: var(--color-on-earned);
+  }
+}
+
+/* Motion on the home page. Anyone who asks for less motion gets none. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-0.5rem);
+  }
+}
+
+@keyframes march {
+  to {
+    background-position: 2rem 0;
+  }
+}
+
+.rise {
+  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.fill {
+  transform-origin: left;
+  animation: fill 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.float {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* Shown once it scrolls into view (see useReveal). */
+[data-reveal] {
+  transition:
+    opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translateY(2.5rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  [data-reveal="hidden"] {
+    opacity: 1;
+    transform: none;
+  }
 }

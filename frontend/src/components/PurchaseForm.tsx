@@ -2,16 +2,15 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useId, useState } from "react";
 import { ApiError, addPurchase } from "../api/client";
 import { todayInManagua } from "../format";
+import { field, primary } from "../ui";
 
-const button = "min-h-11 border border-line px-5 disabled:text-quiet";
-const field = "mt-2 block min-h-11 w-full border border-line bg-panel px-3";
 
 /** The Spanish for an error when recording a purchase or a sale. */
 export function purchaseProblem(error: Error): string {
   if (error instanceof ApiError) {
     switch (error.code) {
       case "price_looks_wrong":
-        return "Escribe el precio con punto para los centavos, por ejemplo 99.00.";
+        return "Escribí el precio con punto para los centavos, por ejemplo 99.00.";
       case "date_in_future":
         return "La fecha no puede ser después de hoy.";
       case "weight_needed":
@@ -21,10 +20,10 @@ export function purchaseProblem(error: Error): string {
       case "not_found":
         return "Esta compra ya no existe.";
       case "invalid_request":
-        return "Revisa los datos: la cantidad va de 1 a 99.";
+        return "Revisá los datos: la cantidad va de 1 a 99.";
     }
   }
-  return "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.";
+  return "No se pudo guardar. Revisá tu conexión e intentalo de nuevo.";
 }
 
 type Props = {
@@ -115,7 +114,7 @@ export function PurchaseForm({ productId, amazonUsd }: Props) {
       {save.isSuccess && (
         <output className="mt-2 block">Guardado en Mis compras.</output>
       )}
-      <button type="submit" disabled={save.isPending} className={`mt-3 ${button}`}>
+      <button type="submit" disabled={save.isPending} className={`mt-3 ${primary}`}>
         Guardar compra
       </button>
     </form>

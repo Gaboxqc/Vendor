@@ -3,23 +3,22 @@ import { type FormEvent, useState } from "react";
 import { ApiError, changeMe, type Me } from "../api/client";
 import { usd } from "../format";
 import { ME } from "../queryClient";
+import { field, page, primary, subtitle, title } from "../ui";
 
 /** The API's error codes in Spanish. Anything else means the server could not be reached. */
 function problem(error: Error): string {
   if (error instanceof ApiError) {
     if (error.code === "money_looks_wrong") {
-      return "Escribe una cantidad entre $0 y $99,999.99, con hasta dos decimales.";
+      return "Escribí una cantidad entre $0 y $99,999.99, con hasta dos decimales.";
     }
     if (error.code === "wrong_password") return "La contraseña actual no es correcta.";
     if (error.code === "password_too_short") {
       return "La contraseña nueva necesita al menos 8 caracteres.";
     }
   }
-  return "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.";
+  return "No se pudo guardar. Revisá tu conexión e intentalo de nuevo.";
 }
 
-const field = "mt-2 block min-h-11 w-full border border-line bg-panel px-3";
-const button = "mt-6 min-h-11 border border-line px-5 disabled:text-quiet";
 
 /** Money available: Comprar leaves out anything that costs more, shipping included. */
 function MoneyForm({ me }: { me: Me }) {
@@ -42,9 +41,9 @@ function MoneyForm({ me }: { me: Me }) {
 
   return (
     <form onSubmit={submit} className="border-t border-line py-6">
-      <h2 className="text-2xl font-light">Dinero disponible</h2>
+      <h2 className={subtitle}>Dinero disponible</h2>
       <p className="mt-2 text-quiet">
-        Ahora tienes {usd(me.money_usd)}. Comprar solo muestra lo que cuesta eso o menos, con
+        Ahora tenés {usd(me.money_usd)}. Comprar solo muestra lo que cuesta eso o menos, con
         envío.
       </p>
       <label className="mt-4 block">
@@ -70,7 +69,7 @@ function MoneyForm({ me }: { me: Me }) {
       {save.isSuccess && (
         <output className="mt-4 block">Guardado. Comprar ya usa {usd(save.data.money_usd)}.</output>
       )}
-      <button type="submit" disabled={save.isPending} className={button}>
+      <button type="submit" disabled={save.isPending} className={`mt-6 ${primary}`}>
         {save.isPending ? "Guardando…" : "Guardar"}
       </button>
     </form>
@@ -105,7 +104,7 @@ function PasswordForm() {
 
   return (
     <form onSubmit={submit} className="border-t border-line py-6">
-      <h2 className="text-2xl font-light">Contraseña</h2>
+      <h2 className={subtitle}>Contraseña</h2>
       <label className="mt-4 block">
         Contraseña actual
         <input
@@ -157,7 +156,7 @@ function PasswordForm() {
         </p>
       )}
       {save.isSuccess && <output className="mt-4 block">Contraseña cambiada.</output>}
-      <button type="submit" disabled={save.isPending} className={button}>
+      <button type="submit" disabled={save.isPending} className={`mt-6 ${primary}`}>
         {save.isPending ? "Cambiando…" : "Cambiar contraseña"}
       </button>
     </form>
@@ -167,10 +166,10 @@ function PasswordForm() {
 /** Cuenta: money available and password. */
 export function CuentaPage({ me }: { me: Me }) {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-8 sm:py-10">
-      <h1 className="text-5xl font-light">Cuenta</h1>
+    <main className={page}>
+      <h1 className={title}>Cuenta</h1>
       <p className="mt-2 text-quiet">{me.username}</p>
-      <div className="mt-6">
+      <div className="mt-8 grid gap-x-16 lg:grid-cols-2 lg:items-start">
         <MoneyForm me={me} />
         <PasswordForm />
       </div>

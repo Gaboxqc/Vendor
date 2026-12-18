@@ -14,8 +14,9 @@
     "types": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource/archivo": "5.3.1",
+    "@fontsource-variable/archivo": "5.3.1",
     "@tanstack/react-query": "5.108.7",
+    "lucide-react": "1.94.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

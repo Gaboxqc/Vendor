@@ -32,14 +32,14 @@ Gabriel's PC is Windows and CI is Linux, so every command goes through one Pytho
 
 ## Conventions
 
-- Code, comments and documents in English. Everything the seller sees in Spanish.
+- Code, comments and documents in English. Everything the seller sees in Spanish, using vos as in Nicaragua: "comprá", "tenés", "revisá".
 - Money is `Decimal` in Python, `NUMERIC` in the database and text in JSON. Dates are UTC, shown in Managua time.
 - `rule.py` and `matching.py` never touch the network or the database. The buying rule exists only in `rule.py`.
 - An unclear match is no match.
 - Every private endpoint has a test proving that another account gets 404.
 - Every database change is a migration that can go back.
 - Tests read saved pages. They never call the real sites.
-- Colors, type and layout come from "Screens" in `design.md`. Yellow means money earned, nothing else.
+- Colors, type and layout come from "Screens" in `design.md`. Yellow is the main color: main actions, the open screen, focus and money earned. Profit always has a word next to it, never color alone.
 
 ## Never
 
