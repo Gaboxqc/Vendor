@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useId, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { ApiError, getListing, retryWhileWaking } from "../api/client";
 
 const button = "min-h-11 border border-line px-4 disabled:text-quiet";
@@ -9,6 +9,13 @@ function problem(error: unknown): string {
     return "Este producto todavía no tiene precio local para el anuncio.";
   }
   return "No se pudo cargar el texto. Revisa tu conexión e inténtalo de nuevo.";
+}
+
+/** Grow the box with its text, so a long name wrapped on a phone never hides the price. */
+function fitHeight(box: HTMLTextAreaElement | null) {
+  if (box === null) return;
+  box.style.height = "auto";
+  box.style.height = `${box.scrollHeight + 2}px`;
 }
 
 /**
@@ -21,6 +28,14 @@ function Editor({ text }: { text: string }) {
   const field = useRef<HTMLTextAreaElement>(null);
   const [value, setValue] = useState(text);
   const [copied, setCopied] = useState<"yes" | "no" | null>(null);
+
+  // A turned phone wraps the text again, so its height is worked out again too.
+  useLayoutEffect(() => {
+    const refit = () => fitHeight(field.current);
+    refit();
+    window.addEventListener("resize", refit);
+    return () => window.removeEventListener("resize", refit);
+  }, []);
 
   async function copy() {
     try {
@@ -42,12 +57,13 @@ function Editor({ text }: { text: string }) {
         id={id}
         ref={field}
         value={value}
-        rows={Math.max(3, value.split("\n").length)}
+        rows={3}
         onChange={(event) => {
           setValue(event.target.value);
           setCopied(null);
+          fitHeight(event.target);
         }}
-        className="mt-2 block w-full border border-line bg-panel p-3"
+        className="mt-2 block w-full resize-none overflow-hidden border border-line bg-panel p-3"
       />
       <button type="button" onClick={() => void copy()} className={`mt-2 ${button}`}>
         Copiar

@@ -40,39 +40,39 @@ If Amazon costs that or less, the answer is Buy. If it costs more, Skip. With no
 
 As a seller, I want a list of products worth buying now, so that I don't search for them.
 
-- [ ] A $99 product of 1.2 lb with a cheapest local price of C$6,500 shows Buy, a maximum of $119.82 and a profit of $52.88.
-- [ ] The same product at $130 shows Skip.
-- [ ] A $200 phone with a cheapest local price of C$12,000 shows Buy and a maximum of $203.75.
-- [ ] The list is ordered by profit, highest first.
-- [ ] Each product shows the Amazon price, shipping, every local price with its date and link, and a link to the deal.
-- [ ] Each seller sets how much money they have. It starts at $100. Anything that costs more than that, shipping included, is not in the list.
-- [ ] An estimated weight says so. If the seller corrects it, the answer updates.
-- [ ] A deal disappears when its end date passes, or 7 days after it was posted.
+- [x] A $99 product of 1.2 lb with a cheapest local price of C$6,500 shows Buy, a maximum of $119.82 and a profit of $52.88.
+- [x] The same product at $130 shows Skip.
+- [x] A $200 phone with a cheapest local price of C$12,000 shows Buy and a maximum of $203.75.
+- [x] The list is ordered by profit, highest first.
+- [x] Each product shows the Amazon price, shipping, every local price with its date and link, and a link to the deal.
+- [x] Each seller sets how much money they have. It starts at $100. Anything that costs more than that, shipping included, is not in the list.
+- [x] An estimated weight says so. If the seller corrects it, the answer updates.
+- [x] A deal disappears when its end date passes, or 7 days after it was posted.
 
 ### 2. Trust the match
 
 As a seller, I want to see which shop product was matched, so that I don't buy the wrong model.
 
-- [ ] Deal and shop product match only if brand, model, version, storage and size agree. AirPods Pro 3 never match AirPods 3, a case, or "tipo AirPods".
-- [ ] The seller can mark a match as wrong. It stops counting for everyone and does not come back.
+- [x] Deal and shop product match only if brand, model, version, storage and size agree. AirPods Pro 3 never match AirPods 3, a case, or "tipo AirPods".
+- [x] The seller can mark a match as wrong. It stops counting for everyone and does not come back.
 
 ### 3. Check the prices that matter
 
 As a seller with limited time, I want a short list of prices to look up, so that each minute helps.
 
-- [ ] The list has at most 20 deals with no local price that counts, best chance first.
-- [ ] Each one shows the lowest local price that would make it a Buy, and a link that opens a Marketplace search for it.
-- [ ] When the seller types a price, the answer appears without reloading the page.
-- [ ] Every account sees that price, its date, and where it was seen. Nobody sees who typed it.
+- [x] The list has at most 20 deals with no local price that counts, best chance first.
+- [x] Each one shows the lowest local price that would make it a Buy, and a link that opens a Marketplace search for it.
+- [x] When the seller types a price, the answer appears without reloading the page.
+- [x] Every account sees that price, its date, and where it was seen. Nobody sees who typed it.
 
 ### 4. Record what I bought and sold
 
 As a seller, I want to record purchases and sales, so that I know what I really earned.
 
-- [ ] A purchase saves product, quantity, price paid and date.
-- [ ] A sale saves price and date, and shows the real profit next to the expected one.
-- [ ] After a seller's first sale of a product, their own last sale price replaces the local price for them.
-- [ ] No account can read or change another account's purchases, sales or money, even by calling the API directly.
+- [x] A purchase saves product, quantity, price paid and date.
+- [x] A sale saves price and date, and shows the real profit next to the expected one.
+- [x] After a seller's first sale of a product, their own last sale price replaces the local price for them.
+- [x] No account can read or change another account's purchases, sales or money, even by calling the API directly.
 
 ### 5. Write the listing
 
@@ -85,16 +85,16 @@ As a seller, I want a ready text for Marketplace, so that I only copy and paste.
 
 As the admin, I want to control who has an account.
 
-- [ ] Only the admin can create an account, reset a password or disable an account. There is no public sign-up.
-- [ ] After 10 wrong passwords in 15 minutes, that account cannot log in for 15 minutes.
-- [ ] A disabled account loses access immediately.
+- [x] Only the admin can create an account, reset a password or disable an account. There is no public sign-up.
+- [x] After 10 wrong passwords in 15 minutes, that account cannot log in for 15 minutes.
+- [x] A disabled account loses access immediately.
 
 ### 7. Know that the search works
 
 As a seller, I want to know if the data is old, so that I don't trust bad numbers.
 
 - [ ] The search runs 3 times a day with nobody present.
-- [ ] If one site fails, the others still update, and the screen names the site and its last good read.
+- [x] If one site fails, the others still update, and the screen names the site and its last good read.
 
 ## Data sources
 
@@ -112,7 +112,7 @@ Vendor respects robots.txt, waits between pages, and never works around a block.
 ## Other requirements
 
 - [ ] Running it costs $0 a month.
-- [ ] Every screen is in Spanish and works from 360 px wide to a desktop.
+- [x] Every screen is in Spanish and works from 360 px wide to a desktop.
 - [ ] After the free server wakes up, which can take a minute, the main list loads in under 3 seconds.
 
 ## Out of scope for version 1

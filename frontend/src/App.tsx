@@ -95,15 +95,18 @@ export function App({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) {
             </button>
           ))}
         </nav>
-        <span className="ml-auto text-quiet">{me.data.username}</span>
-        <button
-          type="button"
-          disabled={logout.isPending}
-          onClick={() => logout.mutate()}
-          className="min-h-11 border border-line px-5 disabled:text-quiet"
-        >
-          Salir
-        </button>
+        {/* The name and Salir wrap together, so a narrow screen never splits them. */}
+        <div className="ml-auto flex items-center gap-4">
+          <span className="text-quiet">{me.data.username}</span>
+          <button
+            type="button"
+            disabled={logout.isPending}
+            onClick={() => logout.mutate()}
+            className="min-h-11 border border-line px-5 disabled:text-quiet"
+          >
+            Salir
+          </button>
+        </div>
       </header>
       {logout.isError && (
         <p role="alert" className="mx-auto max-w-2xl px-4 pt-2">
