@@ -31,22 +31,22 @@ const EXAMPLE = {
 
 const STEPS = [
   {
-    title: "Encuentra ofertas",
+    title: "Encontrá ofertas",
     icon: Search,
-    text: "Tres veces al día lee DealNews y guarda los descuentos de tecnología en Amazon.",
+    text: "Vendor lee DealNews tres veces al día y te guarda los descuentos de tecnología en Amazon.",
   },
   {
-    title: "Busca el precio aquí",
+    title: "Buscá el precio aquí",
     icon: Store,
-    text: "Lee Siman y Walmart Nicaragua. Si falta un precio de Marketplace, te pide que lo busqués y lo escribás.",
+    text: "Vendor lee Siman y Walmart Nicaragua. Si falta un precio de Marketplace, te pide que lo busqués y lo escribás.",
   },
   {
-    title: "Hace la cuenta",
+    title: "Mirá la cuenta hecha",
     icon: Calculator,
-    text: "Envío a $7 por libra, o $35 por un teléfono. Vende 8% bajo el precio local más barato y resta $3 por vender.",
+    text: "Envío a $7 por libra, o $35 por un teléfono. Se vende 8% bajo el precio local más barato, menos $3 por vender.",
   },
   {
-    title: "Te dice qué comprar",
+    title: "Comprá lo que conviene",
     icon: ShoppingCart,
     text: "Solo aparece lo que deja al menos 25% de lo que gastás, y nunca menos de $15.",
   },
