@@ -17,6 +17,18 @@ const button = "min-h-11 border border-line px-4 disabled:text-quiet";
 const field = "mt-2 block min-h-11 w-full border border-line bg-panel px-3";
 const PURCHASES = ["purchases"];
 
+/**
+ * After a sale changes, Comprar and Precios load again too: a seller's last sale is their selling
+ * price for that product (task 24).
+ */
+function reloadAfterSale(queryClient: ReturnType<typeof useQueryClient>) {
+  return Promise.all(
+    [PURCHASES, ["finds"], ["price-checks"]].map((queryKey) =>
+      queryClient.invalidateQueries({ queryKey }),
+    ),
+  );
+}
+
 /** Money as text to cents and back, so it is added without floats. */
 const cents = (amount: string) => Math.round(Number(amount) * 100);
 const dollars = (amountCents: number) => (amountCents / 100).toFixed(2);
@@ -51,7 +63,7 @@ function SaleLine({ sale }: { sale: SaleRow }) {
   const queryClient = useQueryClient();
   const remove = useMutation({
     mutationFn: () => deleteSale(sale.sale_id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: PURCHASES }),
+    onSuccess: () => reloadAfterSale(queryClient),
   });
   return (
     <li className="border-b border-line py-1">
@@ -93,7 +105,7 @@ function SaleForm({ purchaseId }: { purchaseId: number }) {
       }),
     onSuccess: async () => {
       setPrice("");
-      await queryClient.invalidateQueries({ queryKey: PURCHASES });
+      await reloadAfterSale(queryClient);
     },
   });
 
@@ -161,7 +173,7 @@ function DeletePurchase({ purchase }: { purchase: Purchase }) {
   const [asking, setAsking] = useState(false);
   const remove = useMutation({
     mutationFn: () => deletePurchase(purchase.purchase_id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: PURCHASES }),
+    onSuccess: () => reloadAfterSale(queryClient),
   });
   if (!asking) {
     return (

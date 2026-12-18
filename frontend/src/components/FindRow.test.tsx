@@ -175,3 +175,15 @@ describe("FindRow fixing mistakes", () => {
     await vi.waitFor(() => expect(calls(fetchMock)).toEqual(["DELETE /vendor/api/prices/7"]));
   });
 });
+
+describe("FindRow own sale", () => {
+  it("says the seller's last sale is their selling price, in solid yellow", () => {
+    renderOpen({ ...charge, prices: [], own_sale: { price_nio: "7000.00", sold_on: "2026-12-16" } });
+
+    expect(screen.getByText(/según tu última venta/)).toBeDefined();
+    expect(screen.getByText(/Tu última venta: C\$7,000.00/)).toBeDefined();
+    expect(screen.getByText("Para ti cuenta tu venta, no los precios locales.")).toBeDefined();
+    expect(screen.queryByText("Precios locales")).toBeNull();
+    expect(screen.getByTestId("profit-bar").dataset.striped).toBe("false");
+  });
+});

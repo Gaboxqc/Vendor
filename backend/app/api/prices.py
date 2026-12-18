@@ -25,6 +25,7 @@ from app.api.finds import (
     local_prices,
     managua_date,
     money,
+    own_sales,
     weight_of,
 )
 from app.api.login import current_account
@@ -100,7 +101,9 @@ def get_price_checks(
     with Session(engine) as session:
         shared = settings.load(session)
         deals = live_deals(session, now)
-        priced = local_prices(session, deals, today, account.id)
+        # A product the seller has sold has its price for them: their own last sale.
+        priced = set(local_prices(session, deals, today, account.id))
+        priced |= set(own_sales(session, deals, account.id))
         checks: list[tuple[Decimal | None, PriceCheck]] = []
         for product in session.scalars(select(Product).where(Product.id.in_(deals))):
             if product.id in priced:
@@ -154,7 +157,8 @@ def post_price(
         session.add(typed)
         session.commit()
         prices = local_prices(session, [product_id], today, account.id).get(product_id, [])
-        answer = answer_for(product, deal, prices, today, shared)
+        own_sale = own_sales(session, [product_id], account.id).get(product_id)
+        answer = answer_for(product, deal, prices, today, shared, own_sale)
         price = next(p for p in prices if p.typed_price_id == typed.id)
     if answer is None:
         shown = Answer(verdict="weight_needed", shipping_usd=None, max_usd=None, sell_nio=None,

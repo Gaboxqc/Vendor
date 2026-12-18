@@ -72,14 +72,21 @@ def decide(
     local_prices: Iterable[LocalPrice],
     today: date,
     settings: Settings = DEFAULT_SETTINGS,
+    own_sale_nio: Decimal | None = None,
 ) -> Answer:
-    """Buy, Skip or Price needed for one product, with its maximum and profit."""
-    ship = shipping(weight_lb, is_phone, settings)
-    counted = [p.price_nio for p in local_prices if counts(p, today)]
-    if not counted:
-        return Answer(Verdict.PRICE_NEEDED, ship)
+    """Buy, Skip or Price needed for one product, with its maximum and profit.
 
-    sell_nio = min(counted) * (1 - settings.under_cheapest)
+    `own_sale_nio` is the seller's own last sale price of the product, if they have sold it. It
+    replaces every local price for them and is the selling price as it is: the 8% under the
+    cheapest is for beating other sellers, and this price really happened (decision 028)."""
+    ship = shipping(weight_lb, is_phone, settings)
+    if own_sale_nio is not None:
+        sell_nio = own_sale_nio
+    else:
+        counted = [p.price_nio for p in local_prices if counts(p, today)]
+        if not counted:
+            return Answer(Verdict.PRICE_NEEDED, ship)
+        sell_nio = min(counted) * (1 - settings.under_cheapest)
     sell_usd = sell_nio / settings.nio_per_usd
     by_share = (sell_usd - settings.sale_cost) / (1 + settings.profit_share)
     by_minimum = sell_usd - settings.sale_cost - settings.min_profit

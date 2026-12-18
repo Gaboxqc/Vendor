@@ -15,7 +15,7 @@ from app import rule, settings, weights
 from app.accounts import SignedIn
 from app.api import MANAGUA, get_clock, get_engine
 from app.api.login import current_account
-from app.models import Deal, Match, Product, ShopItem, TypedPrice
+from app.models import Deal, Match, Product, Purchase, Sale, ShopItem, TypedPrice
 
 router = APIRouter()
 
@@ -38,6 +38,14 @@ class Price(BaseModel):
     mine: bool = False
 
 
+class OwnSale(BaseModel):
+    """The seller's own last sale of the product. When there is one, it is the selling price for
+    them, in place of every local price (decision 028)."""
+
+    price_nio: str
+    sold_on: date
+
+
 class Find(BaseModel):
     product_id: int
     name: str
@@ -51,6 +59,7 @@ class Find(BaseModel):
     deal_url: str
     deal_seen_at: datetime
     prices: list[Price]
+    own_sale: OwnSale | None = None
 
 
 class Finds(BaseModel):
@@ -118,15 +127,40 @@ def local_prices(
     return prices
 
 
+def own_sales(
+    session: Session, product_ids: Iterable[int], account_id: int
+) -> dict[int, OwnSale]:
+    """The seller's last sale of each product they have sold: the latest day, and of one day the
+    last recorded. Only their own sales, never another seller's."""
+    ids = list(product_ids)
+    last: dict[int, OwnSale] = {}
+    for product_id, sale in session.execute(
+        select(Purchase.product_id, Sale)
+        .join(Purchase, Purchase.id == Sale.purchase_id)
+        .where(Purchase.account_id == account_id, Purchase.product_id.in_(ids))
+        .order_by(Sale.sold_on, Sale.id)
+    ):
+        last[product_id] = OwnSale(price_nio=money(sale.price_nio), sold_on=sale.sold_on)
+    return last
+
+
 def answer_for(
-    product: Product, deal: Deal, prices: list[Price], today: date, shared: rule.Settings
+    product: Product,
+    deal: Deal,
+    prices: list[Price],
+    today: date,
+    shared: rule.Settings,
+    own_sale: OwnSale | None = None,
 ) -> rule.Answer | None:
     """The rule's answer for one product, or None while its weight is unknown."""
     weight, _ = weight_of(product)
     if weight is None and not product.is_phone:
         return None  # shipping cannot be known until someone gives a weight
     local = [rule.LocalPrice(Decimal(p.price_nio), p.seen_on) for p in prices]
-    return rule.decide(deal.price_usd, weight or Decimal(0), product.is_phone, local, today, shared)
+    return rule.decide(
+        deal.price_usd, weight or Decimal(0), product.is_phone, local, today, shared,
+        own_sale_nio=Decimal(own_sale.price_nio) if own_sale is not None else None,
+    )
 
 
 def find_products(
@@ -140,11 +174,15 @@ def find_products(
     if not deals:
         return []
     prices = local_prices(session, deals, today, viewer_id)
+    sold = own_sales(session, deals, viewer_id)
 
     finds = []
-    for product in session.scalars(select(Product).where(Product.id.in_(prices))):
+    for product in session.scalars(
+        select(Product).where(Product.id.in_(set(prices) | set(sold)))
+    ):
         deal = deals[product.id]
-        answer = answer_for(product, deal, prices[product.id], today, shared)
+        own_sale = sold.get(product.id)
+        answer = answer_for(product, deal, prices.get(product.id, []), today, shared, own_sale)
         if (
             answer is None
             or answer.verdict is not rule.Verdict.BUY
@@ -163,7 +201,8 @@ def find_products(
                 weight_lb=money(weight) if weight is not None else None, weight_source=source,
                 max_usd=money(answer.max_usd), sell_nio=money(answer.sell_nio),
                 profit_usd=money(answer.profit_usd), deal_url=deal.url,
-                deal_seen_at=deal.last_seen.astimezone(UTC), prices=prices[product.id],
+                deal_seen_at=deal.last_seen.astimezone(UTC), prices=prices.get(product.id, []),
+                own_sale=own_sale,
             )
         )
     finds.sort(key=lambda f: (-Decimal(f.profit_usd), f.product_id))

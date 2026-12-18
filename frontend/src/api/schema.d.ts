@@ -229,7 +229,8 @@ export interface paths {
         /**
          * Post Purchase
          * @description Record a purchase. Shipping comes from the product's weight, and the expected profit from
-         *     the rule with the price really paid and the local prices that count now.
+         *     the rule with the price really paid and the local prices that count now, or the seller's own
+         *     last sale of the product if they have sold it.
          */
         post: operations["post_purchase_api_purchases_post"];
         delete?: never;
@@ -497,6 +498,7 @@ export interface components {
             deal_seen_at: string;
             /** Prices */
             prices: components["schemas"]["Price"][];
+            own_sale?: components["schemas"]["OwnSale"] | null;
         };
         /** Finds */
         Finds: {
@@ -579,6 +581,20 @@ export interface components {
             price_nio: string;
             /** Sold On */
             sold_on?: string | null;
+        };
+        /**
+         * OwnSale
+         * @description The seller's own last sale of the product. When there is one, it is the selling price for
+         *     them, in place of every local price (decision 028).
+         */
+        OwnSale: {
+            /** Price Nio */
+            price_nio: string;
+            /**
+             * Sold On
+             * Format: date
+             */
+            sold_on: string;
         };
         /**
          * Price
