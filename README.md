@@ -56,26 +56,35 @@ The rule lives only in [`backend/app/rule.py`](backend/app/rule.py), a pure func
 
 ## How it works
 
+Vendor has three parts, laid out like StatPitch (decision 032). Sellers only ever talk to the first two, which are always awake, so the screens open in seconds. The search engine can sleep between runs, because nobody waits for it.
+
 ```mermaid
 flowchart LR
-  S[Seller's browser] -->|HTTPS, session cookie| V[gabrielmayorga.dev/vendor, Vercel rewrite]
-  V --> R
-  C[cron-job.org, 3 times a day] -->|secret header| R
-  subgraph R[Render web service]
-    W[React app] --- A[FastAPI] --- J[Search job]
-  end
-  A --> D[(Neon PostgreSQL)]
-  J --> D
-  J --> X[DealNews, Siman, Walmart]
+  S[Seller's browser] -->|HTTPS| V[gabrielmayorga.dev/vendor]
+  V -->|screens| F[Vercel: React app]
+  V -->|/vendor/api, session cookie| A[Gabox API on Vercel: /vendor section]
+  A --> D[(PostgreSQL: vendor_ tables)]
+  C[cron-job.org, 3 times a day] -->|secret header| R[Render: search engine]
+  R -->|reads| X[DealNews, Siman, Walmart]
+  R -->|pushes results, secret header| A
 ```
 
-One service holds everything: FastAPI serves both the JSON API under `/api` and the built React app. A scheduler wakes it at 7:00, 13:00 and 19:00 Managua time to run the search:
+| Part | Where | What it does |
+|---|---|---|
+| Screens | Vercel, built from `frontend/` | The React app at gabrielmayorga.dev/vendor |
+| Data | The `/vendor` section of the Gabox API ([`gabox-api`](https://github.com/Gaboxqc/gabox-api)) | Accounts and logins, prices, purchases and sales, matching, and the Buy or Skip answer |
+| Search | Render, from this repo's `backend/` | Reads the sites and sends what it read to the API |
 
-1. Read shop prices from Siman and Walmart, once a day, politely (robots.txt respected, pauses between pages).
-2. Read the latest Amazon deals from DealNews.
-3. Turn every title into a product key: brand, model, version, storage and size.
-4. Match deals with shop products by that key. An unclear match is no match, so AirPods Pro 3 never match AirPods 3 or a case.
-5. Save the results and what happened with each site. A site that fails keeps its last good prices.
+The personal site forwards `/vendor/api/...` to the Gabox API and everything else under `/vendor` to the screens, so the browser only sees `gabrielmayorga.dev` and the login cookie stays first-party.
+
+A search runs at 7:00, 13:00 and 19:00 Managua time:
+
+1. cron-job.org wakes the engine on Render and starts a search.
+2. The engine asks the API which sites are due. Siman and Walmart are read once a day, politely (robots.txt respected, pauses between pages). DealNews is read on every run.
+3. The engine sends each site's result to the API on its own. A site that fails is reported as failed, and its last good prices are kept.
+4. The API turns every title into a product key (brand, model, version, storage and size) and matches deals with shop products by that key. An unclear match is no match, so AirPods Pro 3 never match AirPods 3 or a case.
+
+> **Moving now.** Until task 32 is done, the live app still runs as one Render service that serves the screens and the API together. See Group 7 in [`tasks.md`](tasks.md).
 
 Buy or Skip is never stored. It is worked out on each request, because it depends on each seller's money and their own past sales.
 
@@ -84,11 +93,11 @@ Buy or Skip is never stored. It is worked out on each request, because it depend
 | Layer | Tools |
 |---|---|
 | Backend | Python 3.12+, FastAPI, SQLAlchemy, Alembic, Argon2 |
-| Database | PostgreSQL 17 (local), Neon (live) |
+| Database | PostgreSQL 17 (local), the Gabox API's PostgreSQL (live) |
 | Frontend | React, TypeScript, Vite, Tailwind CSS v4, TanStack Query |
 | Types | TypeScript types generated from the FastAPI schema |
 | Quality | pytest, Vitest, Testing Library, Ruff, strict mypy, oxlint, pip-audit, npm audit, gitleaks |
-| Hosting | Docker on Render, behind a Vercel rewrite, scheduled by cron-job.org |
+| Hosting | Screens and data on Vercel (the data in the Gabox API), the search engine as Docker on Render, scheduled by cron-job.org |
 
 ## Getting started
 
@@ -160,7 +169,7 @@ requirements.md      what Vendor must do, with acceptance checks
 design.md            architecture, data model, API and screens
 tasks.md             the build plan, one task per pull request
 run.py               every project command
-Dockerfile           the image deployed to Render
+Dockerfile           the search engine image deployed to Render
 ```
 
 ## Quality and security
@@ -187,6 +196,7 @@ Vendor is built in small groups of tasks, each one reviewed before the next begi
 | Mis compras: purchases, sales and real profit | ✅ Done |
 | Marketplace listing text and backups | ✅ Done |
 | Full check of every requirement and risk ([`docs/verification.md`](docs/verification.md)) | 🔄 Three live checks left |
+| Move to Vercel and the Gabox API ([decision 032](decisions/032-screens-on-vercel-data-in-gabox-api.md)) | 🔄 In progress |
 | Trying it with family (Checkpoint B) | ⏳ Next |
 
 ## Documentation
@@ -194,7 +204,7 @@ Vendor is built in small groups of tasks, each one reviewed before the next begi
 - [`requirements.md`](requirements.md): the problem, users, buying rule and user stories
 - [`design.md`](design.md): architecture, data model, API, screens and risks
 - [`tasks.md`](tasks.md): the build plan
-- [`decisions/`](decisions/): why each important choice was made, from scope and hosting to matching and serving under `/vendor`
+- [`decisions/`](decisions/): why each important choice was made, from scope and hosting to matching and the move to Vercel
 - [`AGENTS.md`](AGENTS.md): conventions for anyone working on the code
 
 ## License
