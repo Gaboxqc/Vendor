@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 from app import rule, settings
 from app.accounts import SignedIn
 from app.api import ApiError, get_clock, get_engine
-from app.api.finds import local_prices, managua_date, money, weight_of
+from app.api.finds import local_prices, managua_date, money, own_sales, weight_of
 from app.api.login import current_account
 from app.models import Product, Purchase, Sale
 
@@ -155,7 +155,8 @@ def post_purchase(
     account: Annotated[SignedIn, Depends(current_account)],
 ) -> PurchaseOut:
     """Record a purchase. Shipping comes from the product's weight, and the expected profit from
-    the rule with the price really paid and the local prices that count now."""
+    the rule with the price really paid and the local prices that count now, or the seller's own
+    last sale of the product if they have sold it."""
     paid = amount(new.paid_usd, USD_TEXT, "price_looks_wrong", "price paid")
     now = clock()
     bought_on = day(new.bought_on, now)
@@ -171,7 +172,11 @@ def post_purchase(
         prices = local_prices(session, [product.id], today, account.id).get(product.id, [])
         # The rule, with what was really paid in place of a deal's price.
         local = [rule.LocalPrice(Decimal(p.price_nio), p.seen_on) for p in prices]
-        answer = rule.decide(paid, weight or Decimal(0), product.is_phone, local, today, shared)
+        own_sale = own_sales(session, [product.id], account.id).get(product.id)
+        answer = rule.decide(
+            paid, weight or Decimal(0), product.is_phone, local, today, shared,
+            own_sale_nio=Decimal(own_sale.price_nio) if own_sale is not None else None,
+        )
         purchase = Purchase(
             account_id=account.id, product_id=product.id, quantity=new.quantity, paid_usd=paid,
             shipping_usd=answer.shipping_usd, expected_profit_usd=answer.profit_usd,

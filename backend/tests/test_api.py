@@ -195,6 +195,7 @@ def test_finds_gives_the_first_example(client: TestClient, database: Engine) -> 
             "url": f"https://ni.siman.com/{product_id}/p", "shop_item_id": 1,
             "typed_price_id": None, "mine": False,
         }],
+        "own_sale": None,
     }
 
 

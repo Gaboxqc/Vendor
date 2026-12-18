@@ -19,14 +19,14 @@ function cost(find: Find): string {
 
 /**
  * One line per product: grey for what it costs, yellow for the profit. Solid yellow means two or
- * more local prices, striped means only one ("Screens" in design.md). The text next to it says the
- * same, so color never carries meaning alone.
+ * more local prices, or the seller's own sale; striped means only one ("Screens" in design.md). The
+ * text next to it says the same, so color never carries meaning alone.
  */
 function ProfitBar({ find }: { find: Find }) {
   const spent = costCents(find);
   const profit = Math.round(Number(find.profit_usd) * 100);
   const profitShare = Math.max(4, Math.round((profit / Math.max(1, spent + profit)) * 100));
-  const striped = find.prices.length < 2;
+  const striped = !find.own_sale && find.prices.length < 2;
   return (
     <div aria-hidden="true" className="mt-3 flex h-2 w-full overflow-hidden">
       <div className="bg-quiet/60" style={{ width: `${100 - profitShare}%` }} />
@@ -198,8 +198,11 @@ function ShippingDetail({ find }: { find: Find }) {
 export function FindRow({ find }: { find: Find }) {
   const [open, setOpen] = useState(false);
   const detailsId = useId();
-  const priceCount =
-    find.prices.length === 1 ? "1 precio local" : `${find.prices.length} precios locales`;
+  const priceCount = find.own_sale
+    ? "según tu última venta"
+    : find.prices.length === 1
+      ? "1 precio local"
+      : `${find.prices.length} precios locales`;
 
   return (
     <li className="border-b border-line">
@@ -235,7 +238,16 @@ export function FindRow({ find }: { find: Find }) {
             </Detail>
           </dl>
 
-          <h3 className="mt-4 text-quiet">Precios locales</h3>
+          {find.own_sale && (
+            <p className="mt-4">
+              Tu última venta: {nio(find.own_sale.price_nio)}
+              <span className="text-quiet"> · {day(find.own_sale.sold_on)}</span>
+              <span className="block text-quiet">
+                Para ti cuenta tu venta, no los precios locales.
+              </span>
+            </p>
+          )}
+          {find.prices.length > 0 && <h3 className="mt-4 text-quiet">Precios locales</h3>}
           <ul>
             {find.prices.map((price) => (
               <LocalPriceRow
