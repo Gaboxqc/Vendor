@@ -9,6 +9,7 @@ Commands:
   types             Regenerate the TypeScript types in frontend/src/api/schema.d.ts from the API
   check             Run everything CI runs: tests, linting, types, migrations, dependencies, secrets
   admin <username>  Create the first admin account, asking for its password
+  backup            Save a copy of the live database into backups/, which git ignores
 """
 
 import os
@@ -248,6 +249,11 @@ def admin() -> int:
     return python("app.create_admin", sys.argv[2])
 
 
+def backup() -> int:
+    """Save the database LIVE_DATABASE_URL in .env names into backups/ (decision 030)."""
+    return python("app.backup", str(ROOT / "backups"))
+
+
 def test() -> int:
     backend = python("pytest")
     frontend = npm("test")
@@ -289,7 +295,7 @@ def check() -> int:
 
 COMMANDS = {
     "dev": dev, "migration": migration, "test": test, "types": types, "check": check,
-    "admin": admin,
+    "admin": admin, "backup": backup,
 }
 
 

@@ -78,7 +78,7 @@ Status: approved 16 December 2026.
 
 - [x] **25. Listing text.** Spanish, editable, copied with one tap.
   Done when: the pasted text on Marketplace needs no fixes.
-- [ ] **26. Backup.** `python run.py backup` and the steps to restore.
+- [x] **26. Backup.** `python run.py backup` and the steps to restore.
   Done when: a backup is restored into an empty database and the app works with it.
 - [ ] **27. Full check.** Every box in `requirements.md`, and every risk in `design.md`.
   Done when: each one has a test or a note saying how it was checked.
@@ -98,5 +98,6 @@ Status: approved 16 December 2026.
 | Done | Add `SEARCH_SECRET` in Render's settings: a long random value, the same one cron-job.org will send in the `X-Search-Secret` header |
 | Done | Create a cron-job.org account |
 | Task 14 | Set up the cron-job.org job as in "The search schedule" in `backend/README.md` |
+| After task 26 | Copy the database address from Render into `.env` as `LIVE_DATABASE_URL`, then run `python run.py backup` once a month and keep the file private |
 
 Passwords, database addresses and secrets go straight into Render, or into `.env` on the PC. Never in the chat, never in the repo.
