@@ -4,6 +4,7 @@ import { FindRow } from "../components/FindRow";
 import { usd } from "../format";
 import { SourcesNotice } from "../components/SourcesNotice";
 import { useSlow } from "../useSlow";
+import { button, page, title } from "../ui";
 
 type Props = {
   /** With no answer after this long, the server is probably waking up (decision 003). */
@@ -42,7 +43,7 @@ export function ComprarPage({ wakeAfterMs = 4000, retryDelayMs = 3000, moneyUsd 
         <button
           type="button"
           onClick={() => void finds.refetch()}
-          className="mt-4 min-h-11 border border-line px-5"
+          className={`mt-4 ${button}`}
         >
           Reintentar
         </button>
@@ -65,14 +66,14 @@ export function ComprarPage({ wakeAfterMs = 4000, retryDelayMs = 3000, moneyUsd 
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-8 sm:py-10">
-      <h1 className="text-5xl font-light">Comprar</h1>
-      <p className="mt-2 text-quiet">
+    <main className={page}>
+      <h1 className={title}>Comprar</h1>
+      <p className="mt-3 max-w-2xl text-lg text-quiet">
         Lo que vale la pena comprar ahora, con más ganancia primero.
         {moneyUsd !== undefined && ` Solo lo que cuesta ${usd(moneyUsd)} o menos, con envío.`}
       </p>
       <SourcesNotice />
-      <div className="mt-6 border-t border-line">{body}</div>
+      <div className="mt-8 border-t border-line">{body}</div>
     </main>
   );
 }

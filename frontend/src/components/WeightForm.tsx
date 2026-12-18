@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useId, useState } from "react";
 import { ApiError, changeWeight } from "../api/client";
+import { field, primary } from "../ui";
 
 function problem(error: Error): string {
   if (error instanceof ApiError) {
@@ -66,7 +67,7 @@ export function WeightForm({ productId, weightLb, onSaved }: Props) {
             setHint(null);
             save.reset();
           }}
-          className="mt-2 block min-h-11 w-full border border-line bg-panel px-3"
+          className={field}
         />
       </label>
       {(hint ?? save.error) && (
@@ -77,7 +78,7 @@ export function WeightForm({ productId, weightLb, onSaved }: Props) {
       <button
         type="submit"
         disabled={save.isPending}
-        className="mt-3 min-h-11 border border-line px-5 disabled:text-quiet"
+        className={`mt-3 ${primary}`}
       >
         Guardar peso
       </button>

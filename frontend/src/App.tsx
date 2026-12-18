@@ -4,10 +4,13 @@ import { getMe, logOut, retryWhileWaking } from "./api/client";
 import { AdministrarPage } from "./pages/AdministrarPage";
 import { ComprarPage } from "./pages/ComprarPage";
 import { CuentaPage } from "./pages/CuentaPage";
+import { Wordmark } from "./components/Wordmark";
+import { LandingPage } from "./pages/LandingPage";
 import { LoginPage } from "./pages/LoginPage";
 import { MisComprasPage } from "./pages/MisComprasPage";
 import { PreciosPage } from "./pages/PreciosPage";
 import { forgetAccount, ME } from "./queryClient";
+import { button, page, title } from "./ui";
 import { useSlow } from "./useSlow";
 
 type Props = {
@@ -27,7 +30,7 @@ const SCREENS = [
 ] as const;
 type Screen = (typeof SCREENS)[number]["id"];
 
-/** Asks who is logged in, then shows the login screen or the app. */
+/** Asks who is logged in, then shows the home page, the login screen or the app. */
 export function App({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) {
   const queryClient = useQueryClient();
   const me = useQuery({
@@ -42,15 +45,18 @@ export function App({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) {
     onSuccess: () => {
       forgetAccount(queryClient);
       setCurrent("comprar");
+      setLoggingIn(false);
     },
   });
   const slow = useSlow(me.isPending, wakeAfterMs);
   const [current, setCurrent] = useState<Screen>("comprar");
+  /** Someone logged out sees the home page until they choose Entrar. */
+  const [loggingIn, setLoggingIn] = useState(false);
 
   if (me.isPending || (me.isError && me.isFetching)) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-8 sm:py-10">
-        <h1 className="text-5xl font-light">Vendor</h1>
+      <main className={page}>
+        <h1 className={title}>Vendor</h1>
         <output className="mt-8 block text-quiet">
           {slow || me.failureCount > 0
             ? "Despertando el servidor. Puede tardar un minuto…"
@@ -61,14 +67,14 @@ export function App({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) {
   }
   if (me.isError) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-8 sm:py-10">
-        <h1 className="text-5xl font-light">Vendor</h1>
+      <main className={page}>
+        <h1 className={title}>Vendor</h1>
         <div role="alert" className="mt-8">
           <p>No se pudo contactar el servidor. Revisa tu conexión e inténtalo de nuevo.</p>
           <button
             type="button"
             onClick={() => void me.refetch()}
-            className="mt-4 min-h-11 border border-line px-5"
+            className={`mt-4 ${button}`}
           >
             Reintentar
           </button>
@@ -76,40 +82,50 @@ export function App({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) {
       </main>
     );
   }
-  if (me.data === null) return <LoginPage />;
+  if (me.data === null) {
+    return loggingIn ? (
+      <LoginPage onBack={() => setLoggingIn(false)} />
+    ) : (
+      <LandingPage onEnter={() => setLoggingIn(true)} />
+    );
+  }
   const isAdmin = me.data.is_admin;
 
   return (
     <>
-      <header className="mx-auto flex max-w-2xl flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-4">
-        <nav className="flex flex-wrap gap-2">
-          {SCREENS.filter((item) => isAdmin || !item.adminOnly).map((item) => (
+      <header className="sticky top-0 z-10 border-b border-line bg-background/85 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
+          <Wordmark />
+          {/* On a phone the screens get their own row, under the name and Salir. */}
+          <nav className="order-last -mx-1 flex w-full gap-1 overflow-x-auto md:order-none md:mx-0 md:w-auto">
+            {SCREENS.filter((item) => isAdmin || !item.adminOnly).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-current={current === item.id ? "page" : undefined}
+                onClick={() => setCurrent(item.id)}
+                className="min-h-11 shrink-0 px-3 text-quiet transition-colors hover:text-text aria-[current=page]:bg-earned aria-[current=page]:font-semibold aria-[current=page]:text-on-earned"
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+          {/* The name and Salir wrap together, so a narrow screen never splits them. */}
+          <div className="ml-auto flex items-center gap-4">
+            <span className="text-quiet">{me.data.username}</span>
             <button
-              key={item.id}
               type="button"
-              aria-current={current === item.id ? "page" : undefined}
-              onClick={() => setCurrent(item.id)}
-              className="min-h-11 px-3 underline-offset-8 aria-[current=page]:underline"
+              disabled={logout.isPending}
+              onClick={() => logout.mutate()}
+              className={button}
             >
-              {item.label}
+              Salir
             </button>
-          ))}
-        </nav>
-        {/* The name and Salir wrap together, so a narrow screen never splits them. */}
-        <div className="ml-auto flex items-center gap-4">
-          <span className="text-quiet">{me.data.username}</span>
-          <button
-            type="button"
-            disabled={logout.isPending}
-            onClick={() => logout.mutate()}
-            className="min-h-11 border border-line px-5 disabled:text-quiet"
-          >
-            Salir
-          </button>
+          </div>
         </div>
       </header>
       {logout.isError && (
-        <p role="alert" className="mx-auto max-w-2xl px-4 pt-2">
+        <p role="alert" className="mx-auto max-w-6xl px-4 pt-2 sm:px-6 lg:px-8">
           No se pudo salir. Inténtalo de nuevo.
         </p>
       )}

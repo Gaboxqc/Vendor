@@ -27,7 +27,9 @@ npm install
 
 While developing, `npm run dev` sends every `/api/...` call to the FastAPI server at http://localhost:8000, so start the backend too (see `backend/README.md`).
 
-The colors and the Archivo typeface are set once in `src/index.css`, from "Screens" in `design.md`. Only those colors exist in Tailwind, and `earned` (yellow) is for money earned and nothing else.
+The colors, corners and the Archivo typeface are set once in `src/index.css`, from "Screens" in `design.md`. Only those colors exist in Tailwind. `earned` (yellow) is the main color. Shared button, field and page styles are in `src/ui.ts`.
+
+The home page screenshots in `src/assets/landing/` are of the real screens with made-up products, not real accounts or sales.
 
 ## Types from the API
 

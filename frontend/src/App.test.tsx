@@ -42,6 +42,8 @@ function renderApp() {
 }
 
 async function typeLogin(username: string, password: string) {
+  // The home page comes first; its Entrar opens the login screen.
+  fireEvent.click(await screen.findByRole("button", { name: "Entrar" }));
   fireEvent.change(await screen.findByLabelText("Usuario"), { target: { value: username } });
   fireEvent.change(screen.getByLabelText("Contraseña"), { target: { value: password } });
   fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
@@ -53,11 +55,20 @@ afterEach(() => {
 });
 
 describe("App", () => {
-  it("shows the login screen with no session", async () => {
+  it("shows the home page with no session, and Entrar opens the login screen", async () => {
     stubApi({ "GET /vendor/api/me": loggedOut });
     renderApp();
-    expect(await screen.findByRole("button", { name: "Entrar" })).toBeDefined();
-    expect(screen.queryByText("Comprar")).toBeNull();
+    expect(
+      await screen.findByRole("heading", {
+        name: "Compra en Amazon solo lo que deja ganancia en Nicaragua.",
+      }),
+    ).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Salir" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
+    expect(await screen.findByLabelText("Usuario")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Volver al inicio" }));
+    expect(await screen.findAllByRole("button", { name: "Entrar a Vendor" })).toHaveLength(2);
   });
 
   it("opens Comprar with a live session", async () => {
@@ -123,7 +134,7 @@ describe("App", () => {
     expect(fetchMock.mock.calls.some(([url]) => url === "/vendor/api/logout")).toBe(true);
   });
 
-  it("goes back to the login screen when the session ends", async () => {
+  it("goes back to the home page when the session ends", async () => {
     stubApi({ ...empty, "GET /vendor/api/me": () => Response.json(ana), "GET /vendor/api/finds": loggedOut });
     renderApp();
     expect(await screen.findByRole("button", { name: "Entrar" })).toBeDefined();

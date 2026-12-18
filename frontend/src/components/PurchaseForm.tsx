@@ -2,9 +2,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useId, useState } from "react";
 import { ApiError, addPurchase } from "../api/client";
 import { todayInManagua } from "../format";
+import { field, primary } from "../ui";
 
-const button = "min-h-11 border border-line px-5 disabled:text-quiet";
-const field = "mt-2 block min-h-11 w-full border border-line bg-panel px-3";
 
 /** The Spanish for an error when recording a purchase or a sale. */
 export function purchaseProblem(error: Error): string {
@@ -115,7 +114,7 @@ export function PurchaseForm({ productId, amazonUsd }: Props) {
       {save.isSuccess && (
         <output className="mt-2 block">Guardado en Mis compras.</output>
       )}
-      <button type="submit" disabled={save.isPending} className={`mt-3 ${button}`}>
+      <button type="submit" disabled={save.isPending} className={`mt-3 ${primary}`}>
         Guardar compra
       </button>
     </form>

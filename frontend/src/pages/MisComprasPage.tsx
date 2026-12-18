@@ -12,9 +12,8 @@ import {
 import { purchaseProblem } from "../components/PurchaseForm";
 import { day, nio, todayInManagua, usd } from "../format";
 import { useSlow } from "../useSlow";
+import { button, field, page, primary, title } from "../ui";
 
-const button = "min-h-11 border border-line px-4 disabled:text-quiet";
-const field = "mt-2 block min-h-11 w-full border border-line bg-panel px-3";
 const PURCHASES = ["purchases"];
 
 /**
@@ -160,7 +159,7 @@ function SaleForm({ purchaseId }: { purchaseId: number }) {
           {hint ?? (save.error ? purchaseProblem(save.error) : "")}
         </p>
       )}
-      <button type="submit" disabled={save.isPending} className={`mt-3 ${button}`}>
+      <button type="submit" disabled={save.isPending} className={`mt-3 ${primary}`}>
         Guardar venta
       </button>
     </form>
@@ -217,13 +216,13 @@ function PurchaseRow({ purchase }: { purchase: Purchase }) {
     expected === null ? null : dollars(cents(expected) * purchase.sold);
 
   return (
-    <li className="border-b border-line">
+    <li className="border-b border-line py-2">
       <button
         type="button"
         aria-expanded={open}
         aria-controls={detailsId}
         onClick={() => setOpen(!open)}
-        className="block min-h-11 w-full py-4 text-left"
+        className="-mx-4 block min-h-11 w-[calc(100%+2rem)] rounded-panel px-4 py-4 text-left transition-colors hover:bg-panel aria-expanded:bg-panel"
       >
         <span className="flex items-baseline justify-between gap-4">
           <span className="text-lg">{purchase.name}</span>
@@ -242,7 +241,7 @@ function PurchaseRow({ purchase }: { purchase: Purchase }) {
       </button>
 
       {open && (
-        <div id={detailsId} className="pb-6">
+        <div id={detailsId} className="max-w-3xl pt-2 pb-6">
           <dl>
             <Detail label="Precio pagado">{usd(purchase.paid_usd)} c/u</Detail>
             <Detail label="Envío">{usd(purchase.shipping_usd)} c/u</Detail>
@@ -347,12 +346,12 @@ export function MisComprasPage({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Prop
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-8 sm:py-10">
-      <h1 className="text-5xl font-light">Mis compras</h1>
-      <p className="mt-2 text-quiet">
+    <main className={page}>
+      <h1 className={title}>Mis compras</h1>
+      <p className="mt-3 max-w-2xl text-lg text-quiet">
         Lo que compraste y vendiste, con la ganancia real junto a la esperada. Solo tú lo ves.
       </p>
-      <div className="mt-6 border-t border-line">{body}</div>
+      <div className="mt-8 border-t border-line">{body}</div>
     </main>
   );
 }

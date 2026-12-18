@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { ApiError, logIn } from "../api/client";
 import { ME } from "../queryClient";
+import { button, field, primary, title } from "../ui";
 
 function problem(error: Error): string {
   if (error instanceof ApiError && error.code === "wrong_login") {
@@ -12,7 +13,7 @@ function problem(error: Error): string {
 }
 
 /** Login: username and password. There is no sign-up; the admin creates accounts. */
-export function LoginPage() {
+export function LoginPage({ onBack }: { onBack?: () => void }) {
   const queryClient = useQueryClient();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -27,12 +28,19 @@ export function LoginPage() {
     login.mutate();
   }
 
-  const field = "mt-2 block min-h-11 w-full border border-line bg-panel px-3";
   return (
-    <main className="mx-auto max-w-sm px-4 py-8 sm:py-10">
-      <h1 className="text-5xl font-light">Vendor</h1>
-      <p className="mt-2 text-quiet">Entra con la cuenta que te dio el administrador.</p>
-      <form onSubmit={submit} className="mt-8 border-t border-line pt-6">
+    <main className="mx-auto flex min-h-svh max-w-md flex-col justify-center px-4 py-10">
+      {onBack && (
+        <button type="button" onClick={onBack} className={`self-start ${button}`}>
+          Volver al inicio
+        </button>
+      )}
+      <h1 className={`mt-8 ${title}`}>Vendor</h1>
+      <p className="mt-3 text-quiet">Entra con la cuenta que te dio el administrador.</p>
+      <form
+        onSubmit={submit}
+        className="mt-8 rounded-panel border border-line p-6 sm:p-8"
+      >
         <label className="block">
           Usuario
           <input
@@ -66,7 +74,7 @@ export function LoginPage() {
         <button
           type="submit"
           disabled={login.isPending}
-          className="mt-6 min-h-11 w-full border border-line px-5 disabled:text-quiet"
+          className={`mt-6 w-full ${primary}`}
         >
           {login.isPending ? "Entrando…" : "Entrar"}
         </button>

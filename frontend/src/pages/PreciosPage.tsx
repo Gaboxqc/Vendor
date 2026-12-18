@@ -13,6 +13,7 @@ import {
 import { nio, safeUrl, usd } from "../format";
 import { WeightForm } from "../components/WeightForm";
 import { useSlow } from "../useSlow";
+import { button, field, page, primary, title } from "../ui";
 
 type Where = NewPrice["where"];
 
@@ -22,8 +23,6 @@ const PLACES: { value: Where; label: string }[] = [
   { value: "other_shop", label: "Otra tienda" },
 ];
 
-const field = "mt-2 block min-h-11 w-full border border-line bg-panel px-3";
-const button = "min-h-11 border border-line px-5 disabled:text-quiet";
 
 /** The API's error codes in Spanish. Anything else means the server could not be reached. */
 function problem(error: Error): string {
@@ -254,7 +253,7 @@ function PriceCheckRow({ check }: { check: Priced }) {
                   {problem(save.error)}
                 </p>
               )}
-              <button type="submit" disabled={save.isPending} className={`mt-3 ${button}`}>
+              <button type="submit" disabled={save.isPending} className={`mt-3 ${primary}`}>
                 Guardar
               </button>
             </>
@@ -308,7 +307,7 @@ export function PreciosPage({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) 
     );
   } else {
     body = (
-      <ul>
+      <ul className="grid gap-x-16 lg:grid-cols-2">
         {checks.data.items.map((check) => (
           isPriced(check) ? (
             <PriceCheckRow key={check.product_id} check={check} />
@@ -321,14 +320,14 @@ export function PreciosPage({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) 
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-8 sm:py-10">
-      <h1 className="text-5xl font-light">Precios</h1>
-      <p className="mt-2 text-quiet">
+    <main className={page}>
+      <h1 className={title}>Precios</h1>
+      <p className="mt-3 max-w-2xl text-lg text-quiet">
         Busca estos productos nuevos en Marketplace o Encuentra24 y escribe el precio más bajo que
         veas. Si es el precio necesario o más, conviene comprarlo. Cada precio ayuda a todos, y
         nadie ve quién lo escribió.
       </p>
-      <div className="mt-6 border-t border-line">{body}</div>
+      <div className="mt-8 border-t border-line">{body}</div>
     </main>
   );
 }
