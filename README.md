@@ -182,10 +182,12 @@ Vendor is built in small groups of tasks, each one reviewed before the next begi
 | Comprar screen | ✅ Done |
 | Accounts, login screen and lockout | ✅ Done |
 | Search schedule | 🔄 Running, first full day under watch |
-| Cuenta and Administrar screens | ⏳ Next |
-| Precios: prices typed by sellers, fixing weights and matches | ⏳ Planned |
-| Mis compras: purchases, sales and real profit | ⏳ Planned |
-| Marketplace listing text and backups | ⏳ Planned |
+| Cuenta and Administrar screens | ✅ Done |
+| Precios: prices typed by sellers, fixing weights and matches | ✅ Done |
+| Mis compras: purchases, sales and real profit | ✅ Done |
+| Marketplace listing text and backups | ✅ Done |
+| Full check of every requirement and risk ([`docs/verification.md`](docs/verification.md)) | 🔄 Three live checks left |
+| Trying it with family (Checkpoint B) | ⏳ Next |
 
 ## Documentation
 
