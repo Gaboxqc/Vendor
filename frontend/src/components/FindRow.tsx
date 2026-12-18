@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useId, useState } from "react";
 import { deletePrice, type Find, type LocalPrice, rejectMatch } from "../api/client";
 import { day, moment, nio, safeUrl, usd } from "../format";
+import { ListingText } from "./ListingText";
 import { PurchaseForm } from "./PurchaseForm";
 import { WeightForm } from "./WeightForm";
 
@@ -194,7 +195,7 @@ function ShippingDetail({ find }: { find: Find }) {
   );
 }
 
-/** A product worth buying. Tapping it opens its prices and costs under it. */
+/** A product worth buying. Tapping it opens its prices, costs and listing text under it. */
 export function FindRow({ find }: { find: Find }) {
   const [open, setOpen] = useState(false);
   const detailsId = useId();
@@ -261,6 +262,8 @@ export function FindRow({ find }: { find: Find }) {
           <div className="mt-2">
             <ExternalLink url={find.deal_url}>Ver la oferta</ExternalLink>
           </div>
+
+          <ListingText productId={find.product_id} />
 
           <PurchaseForm productId={find.product_id} amazonUsd={find.amazon_usd} />
         </div>

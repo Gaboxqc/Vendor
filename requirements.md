@@ -78,8 +78,8 @@ As a seller, I want to record purchases and sales, so that I know what I really 
 
 As a seller, I want a ready text for Marketplace, so that I only copy and paste.
 
-- [ ] The text is in Spanish and has the product name, its condition and the price in córdobas.
-- [ ] The seller can edit it and copy it with one tap. Vendor never posts anything.
+- [x] The text is in Spanish and has the product name, its condition and the price in córdobas.
+- [x] The seller can edit it and copy it with one tap. Vendor never posts anything.
 
 ### 6. Get in
 
