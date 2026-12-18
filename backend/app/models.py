@@ -1,15 +1,16 @@
 """Database tables. Every change here needs a migration: `python run.py migration "what changed"`.
 
-Money is NUMERIC, never float. Dates are stored in UTC. Tables for purchases and sales arrive
-with their tasks (22 and later).
+Money is NUMERIC, never float. Dates are stored in UTC; a day a seller gives, such as the day of a
+purchase, is a Managua date.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     Index,
@@ -208,3 +209,44 @@ class TypedPrice(Base):
     account_id: Mapped[int] = mapped_column(
         ForeignKey("account.id", ondelete="CASCADE"), index=True
     )
+
+
+class Purchase(Base):
+    """Units of a product a seller bought. Money is per unit. Shipping and the expected profit are
+    worked out with the rule when it is recorded and kept, so later changes to the settings or the
+    prices never rewrite them. The expected profit is empty if no local price counted then. Only
+    its owner sees it."""
+
+    __tablename__ = "purchase"
+    __table_args__ = (
+        CheckConstraint("quantity BETWEEN 1 AND 99", name="quantity_1_to_99"),
+        CheckConstraint("paid_usd > 0", name="paid_above_zero"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    account_id: Mapped[int] = mapped_column(
+        ForeignKey("account.id", ondelete="CASCADE"), index=True
+    )
+    product_id: Mapped[int] = mapped_column(ForeignKey("product.id"), index=True)
+    quantity: Mapped[int] = mapped_column(Integer)
+    paid_usd: Mapped[Decimal] = mapped_column(USD)
+    shipping_usd: Mapped[Decimal] = mapped_column(USD)
+    expected_profit_usd: Mapped[Decimal | None] = mapped_column(USD)
+    bought_on: Mapped[date] = mapped_column(Date)
+
+
+class Sale(Base):
+    """One unit of a purchase, sold. The exchange rate and the cost of making a sale are copied
+    from the settings when it is recorded, so its real profit never changes afterwards."""
+
+    __tablename__ = "sale"
+    __table_args__ = (CheckConstraint("price_nio > 0", name="price_above_zero"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    purchase_id: Mapped[int] = mapped_column(
+        ForeignKey("purchase.id", ondelete="CASCADE"), index=True
+    )
+    price_nio: Mapped[Decimal] = mapped_column(NIO)
+    nio_per_usd: Mapped[Decimal] = mapped_column(RATE)
+    sale_cost_usd: Mapped[Decimal] = mapped_column(USD)
+    sold_on: Mapped[date] = mapped_column(Date)
