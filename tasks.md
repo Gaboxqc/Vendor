@@ -69,7 +69,7 @@ Status: approved 16 December 2026.
 
 - [x] **22. Purchases and sales.** Tables and API.
   Done when: tests with two accounts prove that each endpoint answers 404 for the other one's data.
-- [ ] **23. Mis compras screen.**
+- [x] **23. Mis compras screen.**
   Done when: a purchase and its sale show expected and real profit, and both can be deleted.
 - [ ] **24. Learn from own sales.**
   Done when: a seller's last sale price changes the maximum for them and for nobody else.
