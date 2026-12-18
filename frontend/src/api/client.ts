@@ -11,6 +11,7 @@ export type Find = components["schemas"]["Find"];
 export type Finds = components["schemas"]["Finds"];
 export type Me = components["schemas"]["Me"];
 export type MeChange = components["schemas"]["MeChange"];
+export type Listing = components["schemas"]["Listing"];
 export type LocalPrice = components["schemas"]["Price"];
 export type PriceCheck = components["schemas"]["PriceCheck"];
 export type PriceChecks = components["schemas"]["PriceChecks"];
@@ -98,6 +99,10 @@ export async function changeWeight(productId: number, weightLb: string): Promise
 export async function rejectMatch(productId: number, shopItemId: number): Promise<void> {
   await request("POST", api(`products/${productId}/matches/${shopItemId}/reject`));
 }
+
+/** Comprar: the Spanish text for Marketplace, with this seller's selling price. */
+export const getListing = (productId: number) =>
+  getJson<Listing>(api(`products/${productId}/listing`));
 
 /** Precios: delete a price you typed. */
 export async function deletePrice(priceId: number): Promise<void> {

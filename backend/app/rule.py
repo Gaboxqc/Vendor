@@ -65,6 +65,22 @@ def counts(price: LocalPrice, today: date) -> bool:
     return price.is_new and today - price.seen_on <= MAX_PRICE_AGE
 
 
+def selling_price(
+    local_prices: Iterable[LocalPrice],
+    today: date,
+    settings: Settings = DEFAULT_SETTINGS,
+    own_sale_nio: Decimal | None = None,
+) -> Decimal | None:
+    """What the seller can sell for in córdobas, not rounded: their own last sale as it is, or else
+    8% under the cheapest local price that counts. None when there is neither."""
+    if own_sale_nio is not None:
+        return own_sale_nio
+    counted = [p.price_nio for p in local_prices if counts(p, today)]
+    if not counted:
+        return None
+    return min(counted) * (1 - settings.under_cheapest)
+
+
 def decide(
     amazon_usd: Decimal,
     weight_lb: Decimal,
@@ -80,13 +96,9 @@ def decide(
     replaces every local price for them and is the selling price as it is: the 8% under the
     cheapest is for beating other sellers, and this price really happened (decision 028)."""
     ship = shipping(weight_lb, is_phone, settings)
-    if own_sale_nio is not None:
-        sell_nio = own_sale_nio
-    else:
-        counted = [p.price_nio for p in local_prices if counts(p, today)]
-        if not counted:
-            return Answer(Verdict.PRICE_NEEDED, ship)
-        sell_nio = min(counted) * (1 - settings.under_cheapest)
+    sell_nio = selling_price(local_prices, today, settings, own_sale_nio)
+    if sell_nio is None:
+        return Answer(Verdict.PRICE_NEEDED, ship)
     sell_usd = sell_nio / settings.nio_per_usd
     by_share = (sell_usd - settings.sale_cost) / (1 + settings.profit_share)
     by_minimum = sell_usd - settings.sale_cost - settings.min_profit

@@ -76,7 +76,7 @@ Status: approved 16 December 2026.
 
 ## Group 6: finish
 
-- [ ] **25. Listing text.** Spanish, editable, copied with one tap.
+- [x] **25. Listing text.** Spanish, editable, copied with one tap.
   Done when: the pasted text on Marketplace needs no fixes.
 - [ ] **26. Backup.** `python run.py backup` and the steps to restore.
   Done when: a backup is restored into an empty database and the app works with it.

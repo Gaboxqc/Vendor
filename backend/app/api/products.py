@@ -2,10 +2,15 @@
 `POST /api/products/{id}/matches/{item_id}/reject` marks a match as wrong.
 
 Products and matches are shared, so any seller may fix them, and the fix counts for everyone. A
-rejected match is never touched by the search again, so it does not come back."""
+rejected match is never touched by the search again, so it does not come back.
+
+The listing (task 25): `GET /api/products/{id}/listing` is a Spanish text for Marketplace with the
+seller's own selling price. Vendor only writes it; the seller copies it and posts it themselves."""
 
 import re
-from decimal import Decimal
+from collections.abc import Callable
+from datetime import datetime
+from decimal import ROUND_FLOOR, ROUND_HALF_UP, Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
@@ -13,8 +18,11 @@ from pydantic import BaseModel
 from sqlalchemy import Engine, update
 from sqlalchemy.orm import Session
 
-from app.api import ApiError, get_engine
-from app.api.finds import money
+from app import rule, settings
+from app.accounts import SignedIn
+from app.api import ApiError, get_clock, get_engine
+from app.api.finds import local_prices, managua_date, money, own_sales
+from app.api.login import current_account
 from app.models import Match, Product
 
 router = APIRouter()
@@ -80,3 +88,43 @@ def reject_match(
     if found is None:
         raise ApiError(404, "not_found", "There is no such match.")
     return Rejected(product_id=product_id, shop_item_id=item_id, rejected=True)
+
+
+class Listing(BaseModel):
+    product_id: int
+    text: str
+
+
+def listing_text(name: str, sell_nio: Decimal) -> str:
+    """Name, condition and price, in Spanish. The price is the one Comprar shows, to the cent, then
+    rounded down to whole córdobas, since Marketplace takes whole numbers (decision 029)."""
+    whole = sell_nio.quantize(Decimal("0.01"), ROUND_HALF_UP).quantize(Decimal(1), ROUND_FLOOR)
+    return f"{name}\nNuevo, sellado.\nPrecio: C${whole:,}"
+
+
+@router.get("/products/{product_id}/listing")
+def get_listing(
+    product_id: int,
+    engine: Annotated[Engine, Depends(get_engine)],
+    clock: Annotated[Callable[[], datetime], Depends(get_clock)],
+    account: Annotated[SignedIn, Depends(current_account)],
+) -> Listing:
+    """The text to paste on Marketplace. The price is this seller's selling price: their own last
+    sale if they have one, else 8% under the cheapest local price that counts. It does not need a
+    live deal, since a seller lists what they already bought."""
+    today = managua_date(clock())
+    with Session(engine) as session:
+        product = session.get(Product, product_id)
+        if product is None:
+            raise ApiError(404, "not_found", "There is no such product.")
+        prices = local_prices(session, [product_id], today, account.id).get(product_id, [])
+        own_sale = own_sales(session, [product_id], account.id).get(product_id)
+        sell_nio = rule.selling_price(
+            [rule.LocalPrice(Decimal(p.price_nio), p.seen_on) for p in prices], today,
+            settings.load(session),
+            own_sale_nio=Decimal(own_sale.price_nio) if own_sale is not None else None,
+        )
+        name = product.name
+    if sell_nio is None:
+        raise ApiError(404, "no_price", "There is no local price for this product yet.")
+    return Listing(product_id=product_id, text=listing_text(name, sell_nio))

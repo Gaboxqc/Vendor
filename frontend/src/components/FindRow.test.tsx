@@ -49,11 +49,21 @@ const charge: Find = {
 
 type Route = (init: RequestInit | undefined) => Response | Promise<Response>;
 
-/** A fake API: one handler per "METHOD /path". Unknown requests fail the test. */
+const LISTING = "GET /vendor/api/products/12/listing";
+const listingText = "JBL Charge 6\nNuevo, sellado.\nPrecio: C$5,980";
+
+/**
+ * A fake API: one handler per "METHOD /path". Unknown requests fail the test. Opening a product
+ * loads its listing text, so that answers unless a test gives its own.
+ */
 function stubApi(routes: Record<string, Route>) {
+  const all: Record<string, Route> = {
+    [LISTING]: () => Response.json({ product_id: 12, text: listingText }),
+    ...routes,
+  };
   const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
     const key = `${init?.method ?? "GET"} ${String(input)}`;
-    const route = routes[key];
+    const route = all[key];
     if (!route) throw new Error(`unexpected request ${key}`);
     return route(init);
   });
@@ -61,8 +71,17 @@ function stubApi(routes: Record<string, Route>) {
   return fetchMock;
 }
 
+/** The requests made, leaving out the listing text that every opened product loads. */
 function calls(fetchMock: ReturnType<typeof stubApi>): string[] {
-  return fetchMock.mock.calls.map(([input, init]) => `${init?.method ?? "GET"} ${String(input)}`);
+  return fetchMock.mock.calls
+    .map(([input, init]) => `${init?.method ?? "GET"} ${String(input)}`)
+    .filter((call) => call !== LISTING);
+}
+
+/** The body sent with the first request of `method`. */
+function sent(fetchMock: ReturnType<typeof stubApi>, method: string): unknown {
+  const call = fetchMock.mock.calls.find(([, init]) => init?.method === method);
+  return JSON.parse(String(call?.[1]?.body));
 }
 
 /** Opens the product's details. Returns the query client, to see what it was told to reload. */
@@ -103,7 +122,7 @@ describe("FindRow fixing mistakes", () => {
     fireEvent.click(screen.getByRole("button", { name: "Guardar peso" }));
 
     expect(await screen.findByRole("button", { name: "Corregir peso" })).toBeDefined();
-    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({ weight_lb: "1.20" });
+    expect(sent(fetchMock, "PATCH")).toEqual({ weight_lb: "1.20" });
     expect(reloaded(invalidate)).toEqual(['["finds"]', '["price-checks"]']);
   });
 
@@ -185,5 +204,48 @@ describe("FindRow own sale", () => {
     expect(screen.getByText("Para ti cuenta tu venta, no los precios locales.")).toBeDefined();
     expect(screen.queryByText("Precios locales")).toBeNull();
     expect(screen.getByTestId("profit-bar").dataset.striped).toBe("false");
+  });
+});
+
+describe("FindRow listing text", () => {
+  it("shows the text, lets the seller edit it and copies it as edited", async () => {
+    stubApi({});
+    const writeText = vi.fn<(text: string) => Promise<void>>(async () => {});
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    renderOpen();
+
+    const field = (await screen.findByLabelText("Texto para Marketplace")) as HTMLTextAreaElement;
+    expect(field.value).toBe(listingText);
+
+    const edited = `${listingText}\nEntrega en Managua.`;
+    fireEvent.change(field, { target: { value: edited } });
+    fireEvent.click(screen.getByRole("button", { name: "Copiar" }));
+
+    expect(await screen.findByText("Copiado. Pégalo en Marketplace.")).toBeDefined();
+    expect(writeText).toHaveBeenCalledWith(edited);
+  });
+
+  it("selects the text when the browser refuses the clipboard", async () => {
+    stubApi({});
+    vi.stubGlobal("navigator", {
+      clipboard: { writeText: async () => Promise.reject(new Error("denied")) },
+    });
+    renderOpen();
+    const field = (await screen.findByLabelText("Texto para Marketplace")) as HTMLTextAreaElement;
+
+    fireEvent.click(screen.getByRole("button", { name: "Copiar" }));
+
+    expect(await screen.findByText(/No se pudo copiar/)).toBeDefined();
+    expect(field.selectionEnd - field.selectionStart).toBe(listingText.length);
+  });
+
+  it("explains a product with no local price yet", async () => {
+    stubApi({
+      [LISTING]: () => Response.json({ code: "no_price", message: "x" }, { status: 404 }),
+    });
+    renderOpen();
+
+    expect(await screen.findByText(/todavía no tiene precio local/)).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Copiar" })).toBeNull();
   });
 });
