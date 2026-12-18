@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useId, useState } from "react";
 import { deletePrice, type Find, type LocalPrice, rejectMatch } from "../api/client";
 import { day, moment, nio, safeUrl, usd } from "../format";
+import { PurchaseForm } from "./PurchaseForm";
 import { WeightForm } from "./WeightForm";
 
 const button = "min-h-11 border border-line px-4 disabled:text-quiet";
@@ -248,6 +249,8 @@ export function FindRow({ find }: { find: Find }) {
           <div className="mt-2">
             <ExternalLink url={find.deal_url}>Ver la oferta</ExternalLink>
           </div>
+
+          <PurchaseForm productId={find.product_id} amazonUsd={find.amazon_usd} />
         </div>
       )}
     </li>

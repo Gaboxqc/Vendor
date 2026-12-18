@@ -39,6 +39,11 @@ export function moment(isoDateTime: string): string {
   return `${date}, ${clock}`;
 }
 
+/** Today in Managua as "2026-12-17", for date fields: a sale or purchase is never later. */
+export function todayInManagua(now: Date = new Date()): string {
+  return new Date(now.getTime() + MANAGUA_OFFSET_MS).toISOString().slice(0, 10);
+}
+
 /** Only https links are kept (design.md, security risks). Anything else gives no link. */
 export function safeUrl(url: string): string | null {
   return url.startsWith("https://") ? url : null;

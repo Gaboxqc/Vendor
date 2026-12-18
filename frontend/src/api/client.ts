@@ -17,6 +17,11 @@ export type PriceChecks = components["schemas"]["PriceChecks"];
 export type NewPrice = components["schemas"]["NewPrice"];
 export type Added = components["schemas"]["Added"];
 export type ProductWeight = components["schemas"]["ProductWeight"];
+export type NewPurchase = components["schemas"]["NewPurchase"];
+export type NewSale = components["schemas"]["NewSale"];
+export type Purchase = components["schemas"]["PurchaseOut"];
+export type Purchases = components["schemas"]["Purchases"];
+export type SaleRow = components["schemas"]["SaleOut"];
 export type Site = components["schemas"]["Site"];
 export type Sources = components["schemas"]["Sources"];
 
@@ -97,6 +102,29 @@ export async function rejectMatch(productId: number, shopItemId: number): Promis
 /** Precios: delete a price you typed. */
 export async function deletePrice(priceId: number): Promise<void> {
   await request("DELETE", api(`prices/${priceId}`));
+}
+
+/** Mis compras: your own purchases, newest first, each with its sales. */
+export const getPurchases = () => getJson<Purchases>(api("purchases"));
+
+/** Record units you bought, with the price paid for each. */
+export async function addPurchase(purchase: NewPurchase): Promise<Purchase> {
+  return (await (await request("POST", api("purchases"), purchase)).json()) as Purchase;
+}
+
+/** Delete one of your purchases, with its sales. */
+export async function deletePurchase(purchaseId: number): Promise<void> {
+  await request("DELETE", api(`purchases/${purchaseId}`));
+}
+
+/** Record one unit of a purchase as sold. Returns the purchase as it is now. */
+export async function addSale(purchaseId: number, sale: NewSale): Promise<Purchase> {
+  return (await (await request("POST", api(`purchases/${purchaseId}/sales`), sale)).json()) as Purchase;
+}
+
+/** Delete one of your sales. The unit counts as unsold again. */
+export async function deleteSale(saleId: number): Promise<void> {
+  await request("DELETE", api(`sales/${saleId}`));
 }
 
 /** True when an answer means there is no live session: log in again. */

@@ -5,6 +5,7 @@ import { AdministrarPage } from "./pages/AdministrarPage";
 import { ComprarPage } from "./pages/ComprarPage";
 import { CuentaPage } from "./pages/CuentaPage";
 import { LoginPage } from "./pages/LoginPage";
+import { MisComprasPage } from "./pages/MisComprasPage";
 import { PreciosPage } from "./pages/PreciosPage";
 import { forgetAccount, ME } from "./queryClient";
 import { useSlow } from "./useSlow";
@@ -20,6 +21,7 @@ type Props = {
 const SCREENS = [
   { id: "comprar", label: "Comprar", adminOnly: false },
   { id: "precios", label: "Precios", adminOnly: false },
+  { id: "compras", label: "Mis compras", adminOnly: false },
   { id: "cuenta", label: "Cuenta", adminOnly: false },
   { id: "administrar", label: "Administrar", adminOnly: true },
 ] as const;
@@ -80,7 +82,7 @@ export function App({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) {
   return (
     <>
       <header className="mx-auto flex max-w-2xl flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-4">
-        <nav className="flex gap-2">
+        <nav className="flex flex-wrap gap-2">
           {SCREENS.filter((item) => isAdmin || !item.adminOnly).map((item) => (
             <button
               key={item.id}
@@ -110,6 +112,8 @@ export function App({ wakeAfterMs = 4000, retryDelayMs = 3000 }: Props) {
       )}
       {current === "precios" ? (
         <PreciosPage wakeAfterMs={wakeAfterMs} retryDelayMs={retryDelayMs} />
+      ) : current === "compras" ? (
+        <MisComprasPage wakeAfterMs={wakeAfterMs} retryDelayMs={retryDelayMs} />
       ) : current === "cuenta" ? (
         <CuentaPage me={me.data} />
       ) : current === "administrar" && isAdmin ? (

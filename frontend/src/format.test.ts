@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { day, moment, nio, safeUrl, usd } from "./format";
+import { day, moment, nio, safeUrl, todayInManagua, usd } from "./format";
 
 describe("format", () => {
   it("writes money with thousands and the right currency", () => {
@@ -26,5 +26,12 @@ describe("format", () => {
     expect(safeUrl("https://www.siman.com/ni")).toBe("https://www.siman.com/ni");
     expect(safeUrl("http://www.siman.com/ni")).toBeNull();
     expect(safeUrl("javascript:alert(1)")).toBeNull();
+  });
+});
+
+describe("todayInManagua", () => {
+  it("is still yesterday in Managua before 6 a.m. UTC", () => {
+    expect(todayInManagua(new Date("2026-12-18T05:59:00Z"))).toBe("2026-12-17");
+    expect(todayInManagua(new Date("2026-12-18T06:00:00Z"))).toBe("2026-12-18");
   });
 });
