@@ -1,7 +1,8 @@
 """The monthly backup: `python run.py backup` (task 26, decision 030).
 
-It saves the live database, the one LIVE_DATABASE_URL in .env names, with PostgreSQL's own
-`pg_dump`, into one file that git ignores. The password goes to `pg_dump` in its environment, never
+It saves Vendor's tables (`vendor_...`) from the live database, the Gabox API's, which
+LIVE_DATABASE_URL in .env names (decision 032), with PostgreSQL's own `pg_dump`, into one file that
+git ignores. The password goes to `pg_dump` in its environment, never
 in its arguments, so it does not show in the list of running programs. `backend/README.md` has the
 steps to restore."""
 
@@ -19,6 +20,7 @@ from sqlalchemy.engine import URL, make_url
 from app.api import MANAGUA
 
 URL_KEY = "LIVE_DATABASE_URL"
+TABLES = "vendor_*"
 # Where the PostgreSQL 17 installer puts its programs on Windows, when they are not on the PATH.
 WINDOWS_PROGRAMS = "C:/Program Files/PostgreSQL/*/bin/pg_dump.exe"
 
@@ -38,7 +40,8 @@ def file_name(now: datetime) -> str:
 
 def dump(pg_dump: str, url: str, target: Path) -> Dump:
     """The `pg_dump` run that saves the database at `url` into `target`, in PostgreSQL's own
-    compressed format that `pg_restore` reads. The driver name SQLAlchemy needs is dropped, since
+    compressed format that `pg_restore` reads. Only Vendor's tables: the database also holds the
+    Gabox API's other projects. The driver name SQLAlchemy needs is dropped, since
     `pg_dump` does not know it, and the password moves to PGPASSWORD."""
     parsed = make_url(url)
     password = parsed.password
@@ -46,7 +49,7 @@ def dump(pg_dump: str, url: str, target: Path) -> Dump:
                        port=parsed.port, database=parsed.database, query=parsed.query)
     env = {"PGPASSWORD": str(password)} if password is not None else {}
     return Dump(
-        args=[pg_dump, "--format=custom", "--no-owner", "--no-privileges",
+        args=[pg_dump, "--format=custom", "--no-owner", "--no-privileges", f"--table={TABLES}",
               f"--file={target}", f"--dbname={plain.render_as_string(hide_password=False)}"],
         env=env,
     )
@@ -67,7 +70,7 @@ def main(argv: list[str]) -> int:
         return 2
     url = os.environ.get(URL_KEY)
     if not url:
-        print(f"{URL_KEY} is not in .env. Copy the database address from Render's settings into")
+        print(f"{URL_KEY} is not in .env. Copy the Gabox API's DATABASE_URL from Vercel into")
         print(f".env as {URL_KEY}=..., then run this again. It never goes in the repo.")
         return 1
     pg_dump = find_pg_dump()

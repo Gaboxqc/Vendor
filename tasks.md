@@ -91,7 +91,7 @@ Status: approved 16 December 2026.
   Done when: Gabriel approves the plan.
 - [x] **29. Data in the Gabox API.** A `/vendor` section in `gabox-api` with Vendor's tables, logins and screen endpoints, and the two engine endpoints. Then a one-time copy of the live rows.
   Done when: the API's tests cover every endpoint the screens call, and the copied accounts can log in.
-- [ ] **30. Search only on Render.** Render reads the sites and sends results to the API. No database, no screens.
+- [x] **30. Search only on Render.** Render reads the sites and sends results to the API. No database, no screens.
   Done when: a live search shows new deals in the API.
 - [ ] **31. Screens on Vercel.** A Vercel project built from `frontend/`.
   Done when: the screens load from Vercel and log in through the API.

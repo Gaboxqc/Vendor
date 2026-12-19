@@ -1,27 +1,21 @@
-"""`POST /api/search/run`: the scheduler starts a search here, with the secret header."""
+"""`POST /api/search/run`: the scheduler starts a search here, with the secret header.
+
+The Gabox API decides whether a search is due and which sites to read, so this answers at once
+with what it said. The sites are then read in the background, which takes minutes."""
 
 import hmac
 import logging
-import os
-from collections.abc import Callable
-from datetime import datetime, timedelta
 from typing import Annotated
 
+import httpx
 from fastapi import APIRouter, BackgroundTasks, Depends, Header
 from pydantic import BaseModel
-from sqlalchemy import Engine, func, select
-from sqlalchemy.orm import Session
 
-from app.api import ApiError, get_clock, get_engine, get_readers
-from app.models import SourceRun
-from app.search import Readers, SearchResult, run_search
+from app.api import ApiError, get_api, get_readers
+from app.search import Readers, Run, SearchResult, read_and_send, secret, site_readers, start
 
 log = logging.getLogger(__name__)
 router = APIRouter()
-
-# The scheduler calls twice, 3 minutes apart, the first call only to wake the server. Searches run
-# 3 times a day, so anything under a few hours keeps the second call from starting another one.
-SEARCH_EVERY = timedelta(hours=2)
 
 
 class SearchStarted(BaseModel):
@@ -30,33 +24,27 @@ class SearchStarted(BaseModel):
 
 def secret_is_right(given: str | None) -> bool:
     """True only if the server has a secret and the header carries exactly that one."""
-    expected = os.environ.get("SEARCH_SECRET", "")
+    expected = secret()
     if not expected or not given:
         return False
     return hmac.compare_digest(given.encode(), expected.encode())
 
 
-def search_is_due(engine: Engine, now: datetime) -> bool:
-    with Session(engine) as session:
-        last = session.scalar(select(func.max(SourceRun.started)))
-    return last is None or now - last >= SEARCH_EVERY
-
-
-def _search_in_background(
-    engine: Engine, readers: Readers | None, clock: Callable[[], datetime]
-) -> None:
+def _search_in_background(api: httpx.Client, runs: list[Run], readers: Readers | None) -> None:
     try:
-        result = run_search(engine, readers, clock)
+        sites = read_and_send(api, runs, readers or site_readers())
     except Exception:
-        log.exception("The search broke.")
+        log.exception("The search broke. Sites not sent yet keep their saved prices.")
         return
-    log.info("Search finished: %s", describe(result))
+    finally:
+        api.close()
+    log.info("Search finished: %s", describe(SearchResult(ran=True, sites=sites)))
 
 
 def describe(result: SearchResult) -> str:
     """One line for the log, such as "DealNews ok, 84; Siman failed (timed out)"."""
     if not result.ran:
-        return "another search was running, so this one read nothing"
+        return "no search was due, so nothing was read"
     return "; ".join(
         f"{site.site} ok, {site.count}" if site.ok else f"{site.site} failed ({site.message})"
         for site in result.sites
@@ -66,16 +54,21 @@ def describe(result: SearchResult) -> str:
 @router.post("/search/run", status_code=202)
 def start_search(
     background: BackgroundTasks,
-    engine: Annotated[Engine, Depends(get_engine)],
+    api: Annotated[httpx.Client, Depends(get_api)],
     readers: Annotated[Readers | None, Depends(get_readers)],
-    clock: Annotated[Callable[[], datetime], Depends(get_clock)],
     x_search_secret: Annotated[str | None, Header()] = None,
 ) -> SearchStarted:
-    """Start a search if one is due, and answer at once. Two searches never run together: the
-    search job holds a database lock."""
+    """Start a search if the Gabox API says one is due, and answer at once."""
     if not secret_is_right(x_search_secret):
         raise ApiError(401, "wrong_secret", "The search secret is missing or wrong.")
-    if not search_is_due(engine, clock()):
+    try:
+        runs = start(api)
+    except httpx.HTTPError as failed:
+        api.close()
+        log.warning("The Gabox API did not start a search: %r", failed)
+        raise ApiError(502, "api_unreachable", "The Gabox API did not answer.") from failed
+    if runs is None:
+        api.close()
         return SearchStarted(started=False)
-    background.add_task(_search_in_background, engine, readers, clock)
+    background.add_task(_search_in_background, api, runs, readers)
     return SearchStarted(started=True)

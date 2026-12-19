@@ -6,7 +6,6 @@ from typing import Any
 import httpx
 import pytest
 
-from app.matching import product_key
 from app.sources.fetch import PoliteReader, SourceError
 from app.sources.shops import (
     PAGE_SIZE,
@@ -67,21 +66,18 @@ def test_an_item_has_its_shop_product_number_and_link() -> None:
     assert item.product_id.isdigit()
 
 
-def test_storage_named_only_by_the_version_keeps_it_apart_and_matchable() -> None:
+def test_storage_named_only_by_the_version_is_added_to_the_title() -> None:
     name = 'Celular Samsung Galaxy A57 8GB RAM Pantalla 6.7" (17.02 cm)'
-    assert product_key(name) is not None
-    assert product_key(name).storage is None  # type: ignore[union-attr]
     small = version_title(name, 'CELULAR 6.7" A57 8GB RAM 128GB ROM-LIGHT BLUE')
     large = version_title(name, 'CELULAR 6.7" A57 8GB RAM 256GB ROM-GRIS')
     assert small == name + " 128GB"
-    assert product_key(small).storage == "128gb"  # type: ignore[union-attr]
-    assert product_key(large).storage == "256gb"  # type: ignore[union-attr]
+    assert large == name + " 256GB"  # the Gabox API reads the storage from these titles
 
 
-def test_a_version_that_contradicts_the_product_name_gets_no_key() -> None:
+def test_a_version_that_contradicts_the_product_name_keeps_both_storages() -> None:
     title = version_title("Celular Samsung Galaxy S25 256GB", "CELULAR S25 128GB NEGRO")
+    # Two storages: the Gabox API gives this title no product key, so it never matches.
     assert title == "Celular Samsung Galaxy S25 256GB 128GB"
-    assert product_key(title) is None
 
 
 def test_a_version_that_repeats_the_product_name_adds_nothing() -> None:

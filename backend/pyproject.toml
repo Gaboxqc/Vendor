@@ -1,14 +1,11 @@
 [project]
 name = "vendor-backend"
 version = "0.1.0"
-description = "Vendor API: finds tech deals worth reselling in Nicaragua."
+description = "Vendor search engine: reads deals and shop prices for the Gabox API."
 requires-python = ">=3.12"
 dependencies = [
-    "alembic==1.20.1",
-    "argon2-cffi==25.1.0",
     "fastapi==0.168.1",
     "httpx==0.29.0",
-    "psycopg[binary]==3.3.10",
     "sqlalchemy==2.1.10",
     "uvicorn==0.58.0",
 ]

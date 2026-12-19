@@ -52,7 +52,7 @@ maximum price = min( (selling price − $3) ÷ 1.25 , selling price − $18 ) �
 
 Example: a $99 product weighing 1.2 lb, with a cheapest local price of C$6,500, gives a maximum of **$119.82** and a profit of **$52.88**, so the answer is Buy.
 
-The rule lives only in [`backend/app/rule.py`](backend/app/rule.py), a pure function with no database or network access. Money is always `Decimal`, never a float.
+The rule lives only in [`api/vendor/rule.py`](https://github.com/Gaboxqc/gabox-api/blob/main/api/vendor/rule.py) in gabox-api, a pure function with no database or network access. Money is always `Decimal`, never a float.
 
 ## How it works
 
@@ -84,15 +84,14 @@ A search runs at 7:00, 13:00 and 19:00 Managua time:
 3. The engine sends each site's result to the API on its own. A site that fails is reported as failed, and its last good prices are kept.
 4. The API turns every title into a product key (brand, model, version, storage and size) and matches deals with shop products by that key. An unclear match is no match, so AirPods Pro 3 never match AirPods 3 or a case.
 
-> **Moving now.** Until task 32 is done, the live app still runs as one Render service that serves the screens and the API together. See Group 7 in [`tasks.md`](tasks.md).
-
 Buy or Skip is never stored. It is worked out on each request, because it depends on each seller's money and their own past sales.
 
 ## Tech stack
 
 | Layer | Tools |
 |---|---|
-| Backend | Python 3.12+, FastAPI, SQLAlchemy, Alembic, Argon2 |
+| Search engine | Python 3.12+, FastAPI, httpx |
+| Data (gabox-api) | Python, FastAPI, SQLAlchemy, Alembic, Argon2 |
 | Database | PostgreSQL 17 (local), the Gabox API's PostgreSQL (live) |
 | Frontend | React, TypeScript, Vite, Tailwind CSS v4, TanStack Query |
 | Types | TypeScript types generated from the FastAPI schema |
@@ -101,13 +100,13 @@ Buy or Skip is never stored. It is worked out on each request, because it depend
 
 ## Getting started
 
-You need **Python 3.12+**, **Node.js 20.19+ or 22.12+** and **PostgreSQL 17**. Every command goes through one script, `run.py`, which works the same on Windows and Linux.
+You need **Python 3.12+** and **Node.js 20.19+ or 22.12+**. Every command goes through one script, `run.py`, which works the same on Windows and Linux. The data, logins and database migrations live in [gabox-api](https://github.com/Gaboxqc/gabox-api); this repo holds the screens and the search engine.
 
 ```bash
 git clone https://github.com/Gaboxqc/Vendor.git
 cd Vendor
 
-# 1. Backend dependencies
+# 1. Search engine dependencies
 cd backend
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
@@ -117,53 +116,43 @@ cd ..
 # 2. Frontend dependencies
 cd frontend && npm install && cd ..
 
-# 3. Settings: copy the example and add your PostgreSQL admin password
+# 3. Settings
 cp .env.example .env
 
-# 4. Run it
+# 4. Run it, with the Gabox API running at http://localhost:8000 (uvicorn main:app in gabox-api)
 python run.py dev
 ```
 
-The first `python run.py dev` creates the `vendor` database user and the `vendor` and `vendor_test` databases, writes their addresses into `.env`, applies the migrations, and starts the API at http://localhost:8000 and the screens at http://localhost:5173. Then create your first account:
-
-```bash
-python run.py admin <username>
-```
-
-`.env` is ignored by git. Passwords and secrets never go into the repository.
+`python run.py dev` starts the screens at http://localhost:5173/vendor/, which send `/vendor/api` to the Gabox API on this PC, and the search engine at http://localhost:8001. `.env` is ignored by git. Passwords and secrets never go into the repository.
 
 ### Commands
 
 | Command | Does |
 |---|---|
-| `python run.py dev` | Runs the API and the screens against the local database |
-| `python run.py test` | Runs the backend and frontend tests |
-| `python run.py check` | Runs everything CI runs: tests, linting, types, migrations, dependency audits and the secret scan |
-| `python run.py types` | Regenerates `frontend/src/api/schema.d.ts` from the API |
-| `python run.py migration "what changed"` | Creates a database migration from `backend/app/models.py` |
-| `python run.py admin <username>` | Creates the first admin account, asking for its password |
+| `python run.py dev` | Runs the screens and the search engine on this PC |
+| `python run.py test` | Runs the search engine's and the screens' tests |
+| `python run.py check` | Runs everything CI runs: tests, linting, types, dependency audits and the secret scan |
+| `python run.py types` | Regenerates `frontend/src/api/schema.d.ts` from the Gabox API's Vendor schema |
+| `python run.py backup` | Saves Vendor's live tables into `backups/` |
 
 More detail is in [`backend/README.md`](backend/README.md) and [`frontend/README.md`](frontend/README.md).
 
 ## Project layout
 
 ```
-backend/
+backend/             the search engine on Render
   app/
-    rule.py          the buying rule (pure)
-    matching.py      title → product key, and matching (pure)
     sources/         DealNews, Siman and Walmart readers
-    search.py        the search job
-    accounts.py      accounts, sessions and lockout
-    api/             FastAPI routes
-    models.py        database tables
-  migrations/        Alembic migrations
+    search.py        reads the due sites and sends them to the Gabox API
+    api/             the scheduler's trigger
+    backup.py        the monthly copy of Vendor's tables
   tests/             pytest, with saved real pages as test data
-frontend/
+frontend/            the screens on Vercel
   src/
-    pages/           Comprar, Login
+    pages/           Comprar, Precios, Mis compras, Cuenta, Administrar, Login
     components/
     api/             generated types and the API client
+  vercel.json        the screens' Vercel settings
 decisions/           one short record per important decision
 requirements.md      what Vendor must do, with acceptance checks
 design.md            architecture, data model, API and screens
@@ -174,11 +163,11 @@ Dockerfile           the search engine image deployed to Render
 
 ## Quality and security
 
-- **CI on every pull request.** The `check` job runs the full `python run.py check` against a throwaway PostgreSQL, including building the database from the migrations, rolling it back and building it again.
+- **CI on every pull request.** The `check` job runs the full `python run.py check`, then builds the engine's Docker image and checks its health. The data's own checks, migrations included, run in gabox-api's CI.
 - **Protected `main`.** Changes land only through a pull request with a green `check`, and Render deploys only after CI passes.
 - **Strict types on both sides.** mypy in strict mode, and TypeScript types generated from the API, so CI fails if the screens and the API disagree.
 - **Private by design.** Passwords are hashed with Argon2, sessions are stored only as hashes, repeated failed logins lock the account, and every private endpoint has a test proving that another account gets a 404.
-- **Real data in tests.** Matching is tested on more than 40 pairs of real product titles with zero wrong matches allowed, and the site readers on saved real pages.
+- **Real data in tests.** The site readers are tested on saved real pages. Matching, in gabox-api, is tested on more than 40 pairs of real product titles with zero wrong matches allowed.
 
 ## Status
 
