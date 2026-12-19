@@ -3,8 +3,9 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  // Sellers open Vendor at /vendor on the personal site, which forwards to Render without the
-  // /vendor part (decision 020). So the screens load their files and call the API under /vendor.
+  // Sellers open Vendor at /vendor on the personal site, which forwards to this Vercel project
+  // without the /vendor part (decision 032). So the screens load their files and call the API
+  // under /vendor.
   base: "/vendor/",
   plugins: [react(), tailwindcss()],
   server: {

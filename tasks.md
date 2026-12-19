@@ -89,7 +89,7 @@ Status: approved 16 December 2026.
 
 - [x] **28. Decision.** Write decision 032 and this group.
   Done when: Gabriel approves the plan.
-- [ ] **29. Data in the Gabox API.** A `/vendor` section in `gabox-api` with Vendor's tables, logins and screen endpoints, and the two engine endpoints. Then a one-time copy of the live rows.
+- [x] **29. Data in the Gabox API.** A `/vendor` section in `gabox-api` with Vendor's tables, logins and screen endpoints, and the two engine endpoints. Then a one-time copy of the live rows.
   Done when: the API's tests cover every endpoint the screens call, and the copied accounts can log in.
 - [ ] **30. Search only on Render.** Render reads the sites and sends results to the API. No database, no screens.
   Done when: a live search shows new deals in the API.
