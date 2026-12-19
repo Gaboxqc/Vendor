@@ -18,11 +18,11 @@ def test_the_password_goes_in_the_environment_never_in_the_arguments() -> None:
     assert not any("s3cr3t" in arg for arg in run.args)
 
 
-def test_it_dumps_the_whole_database_in_the_format_pg_restore_reads() -> None:
+def test_it_dumps_vendors_tables_in_the_format_pg_restore_reads() -> None:
     run = backup.dump("pg_dump", NEON, Path("backups/vendor.dump"))
 
     assert run.args == [
-        "pg_dump", "--format=custom", "--no-owner", "--no-privileges",
+        "pg_dump", "--format=custom", "--no-owner", "--no-privileges", "--table=vendor_*",
         f"--file={Path('backups/vendor.dump')}",
         "--dbname=postgresql://vendor@ep-x.neon.tech/neondb?sslmode=require",
     ]
@@ -58,7 +58,7 @@ def test_a_failed_dump_leaves_no_file(
     monkeypatch.setattr(backup, "find_pg_dump", lambda: "pg_dump")
 
     def half_written(args: list[str], env: dict[str, str]) -> int:
-        Path(args[4].removeprefix("--file=")).write_bytes(b"PGDMP")
+        Path(args[5].removeprefix("--file=")).write_bytes(b"PGDMP")
         return 1
 
     monkeypatch.setattr("subprocess.call", half_written)

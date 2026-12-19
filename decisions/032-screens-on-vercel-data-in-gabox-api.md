@@ -33,3 +33,5 @@ Render has no database any more. Its only setting besides the port is the secret
 - Two repos now hold Vendor's code: this one (screens and search) and `gabox-api` (data).
 - Vercel's free plan is for non-commercial use. Gabriel accepted this on 18 December 2026.
 - The API's tests run on SQLite, while Vendor's ran on PostgreSQL. The parts that need PostgreSQL, like the search lock, are replaced by plain rows that SQLite can test.
+
+**Built, 19 December 2026.** gabox-api PR 46 holds the data. In this repo the screens got `frontend/vercel.json`, and `backend/` became the engine alone: the trigger `POST /api/search/run` that cron-job.org already calls, the site readers, and `search.py`, which starts a search with the API and sends each site. Accounts, matching, the rule, the models and the migrations left this repo. `python run.py types` now reads the schema from `https://api.gabrielmayorga.dev/vendor/openapi.json`, so CI fails when the screens and the live API disagree. `python run.py backup` saves only the `vendor_...` tables.

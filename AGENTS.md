@@ -4,7 +4,7 @@ Vendor finds tech deals on Amazon worth reselling in Nicaragua. Read `requiremen
 
 ## Stack
 
-FastAPI and PostgreSQL behind, React with TypeScript in front, built with Vite. Every screen is a React component. See `decisions/008-react.md`.
+React with TypeScript, built with Vite, for the screens on Vercel. Every screen is a React component (`decisions/008-react.md`). A small FastAPI search engine on Render. The data, logins, matching and the buying rule live in the `/vendor` section of the Gabox API, repo `gabox-api` (`decisions/032-screens-on-vercel-data-in-gabox-api.md`): change them there.
 
 ## Commands
 
@@ -12,13 +12,11 @@ Gabriel's PC is Windows and CI is Linux, so every command goes through one Pytho
 
 | Command | Does | Added in task |
 |---|---|---|
-| `python run.py dev` | Runs the API and the screens against the PostgreSQL on the PC | 5 |
+| `python run.py dev` | Runs the screens and the search engine, against the Gabox API on the PC | 5, 32 |
 | `python run.py check` | Everything CI runs: tests, linting, types, dependencies, secrets | 4 |
 | `python run.py test` | Tests only, backend and frontend | 2, 3 |
 | `python run.py types` | Regenerates the TypeScript types from the API | 13 |
-| `python run.py migration "name"` | Creates a database migration | 5 |
-| `python run.py admin <username>` | Creates the first admin, asking for the password | 15 |
-| `python run.py backup` | Saves a copy of the database | 26 |
+| `python run.py backup` | Saves a copy of Vendor's tables | 26 |
 
 ## How to work
 
@@ -34,10 +32,10 @@ Gabriel's PC is Windows and CI is Linux, so every command goes through one Pytho
 
 - Code, comments and documents in English. Everything the seller sees in Spanish, using vos as in Nicaragua: "comprá", "tenés", "revisá".
 - Money is `Decimal` in Python, `NUMERIC` in the database and text in JSON. Dates are UTC, shown in Managua time.
-- `rule.py` and `matching.py` never touch the network or the database. The buying rule exists only in `rule.py`.
+- In gabox-api, `api/vendor/rule.py` and `api/vendor/matching.py` never touch the network or the database. The buying rule exists only in `rule.py`.
 - An unclear match is no match.
 - Every private endpoint has a test proving that another account gets 404.
-- Every database change is a migration that can go back.
+- Every database change is a migration in gabox-api that can go back.
 - Tests read saved pages. They never call the real sites.
 - Colors, type and layout come from "Screens" in `design.md`. Yellow is the main color: main actions, the open screen, focus and money earned. Profit always has a word next to it, never color alone.
 

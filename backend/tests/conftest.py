@@ -1,100 +1,61 @@
-"""The test database, shared by every test that needs one. Built from the migrations."""
+"""What the engine's tests share: a fake Gabox API that answers like the real one and remembers
+what it was sent. No test reaches the network or a database."""
 
-import os
+import json
 import secrets
 from collections.abc import Iterator
-from dataclasses import asdict
-from datetime import UTC, datetime
-from decimal import Decimal
-from pathlib import Path
+from dataclasses import dataclass, field
+from typing import Any
 
+import httpx
 import pytest
-from alembic import command
-from alembic.config import Config
-from fastapi.testclient import TestClient
-from sqlalchemy import Engine, text, update
 
-from app import db
-from app.accounts import create_account, set_money
-from app.api import get_clock, get_engine
-from app.main import app
-from app.models import RuleSettings
-from app.rule import DEFAULT_SETTINGS
+from app.search import api_client
 
-BACKEND = Path(__file__).parent.parent
-NOW = datetime(2026, 12, 17, 18, tzinfo=UTC)  # noon in Managua
+SECRET = secrets.token_urlsafe(16)  # made fresh for each test run
 
 
-@pytest.fixture(scope="session")
-def engine() -> Iterator[Engine]:
-    """The test database, built from the migrations."""
-    url = os.environ.get("TEST_DATABASE_URL")
-    if not url:
-        if os.environ.get("CI"):
-            pytest.fail("TEST_DATABASE_URL is not set. CI must start a PostgreSQL.")
-        pytest.skip("TEST_DATABASE_URL is not set. Run `python run.py dev` once to create it.")
-    old = os.environ.get("DATABASE_URL")
-    os.environ["DATABASE_URL"] = url
-    try:
-        config = Config(str(BACKEND / "alembic.ini"))
-        command.upgrade(config, "head")
-        engine = db.make_engine()
-    finally:
-        if old is None:
-            del os.environ["DATABASE_URL"]
-        else:
-            os.environ["DATABASE_URL"] = old
-    yield engine
-    engine.dispose()
+@dataclass
+class FakeApi:
+    """`runs` is what `/engine/start` answers; None means no search is due. Every result sent is
+    kept in `sent`, by run id. A site sent as ok counts as many products as it carried."""
 
+    runs: list[dict[str, Any]] | None = field(
+        default_factory=lambda: [
+            {"id": 1, "site": "Siman"}, {"id": 2, "site": "Walmart"}, {"id": 3, "site": "DealNews"},
+        ]
+    )
+    sent: dict[int, dict[str, Any]] = field(default_factory=dict)
+    secrets_seen: list[str | None] = field(default_factory=list)
+    fail_with: int | None = None
 
-@pytest.fixture
-def database(engine: Engine) -> Iterator[Engine]:
-    with engine.begin() as connection:
-        connection.execute(
-            text("TRUNCATE product, deal, shop_item, match, source_run, account, session,"
-                 " typed_price, purchase, sale"
-                 " RESTART IDENTITY CASCADE")
+    def handle(self, request: httpx.Request) -> httpx.Response:
+        self.secrets_seen.append(request.headers.get("x-search-secret"))
+        if self.fail_with is not None:
+            return httpx.Response(self.fail_with)
+        if request.url.path.endswith("/engine/start"):
+            if self.runs is None:
+                return httpx.Response(200, json={"started": False, "runs": []})
+            return httpx.Response(200, json={"started": True, "runs": self.runs})
+        run_id = int(request.url.path.rsplit("/", 1)[1])
+        body = json.loads(request.content)
+        self.sent[run_id] = body
+        site = next(run["site"] for run in self.runs or [] if run["id"] == run_id)
+        found = body.get("deals") or body.get("shop_items") or []
+        ok = body["ok"] and bool(found)
+        message = body.get("message", "") if body["ok"] is False else ""
+        if body["ok"] and not found:
+            message = "answered with zero products"
+        return httpx.Response(
+            200, json={"site": site, "ok": ok, "count": len(found) if ok else 0, "message": message}
         )
-        # The settings row stays, back at the numbers the migration gives it.
-        connection.execute(
-            update(RuleSettings).where(RuleSettings.id == 1).values(**asdict(DEFAULT_SETTINGS))
-        )
-    yield engine
 
-
-# Two sellers, "ana" and "luis", with $1,000 each. Passwords are made fresh for each run: the repo
-# is public.
-PASSWORD = secrets.token_urlsafe(12)
-
-
-def browser(username: str) -> TestClient:
-    """A browser logged in as `username`. HTTPS, because the session cookie is Secure."""
-    client = TestClient(app, base_url="https://testserver")
-    response = client.post("/api/login", json={"username": username, "password": PASSWORD})
-    assert response.status_code == 200
-    return client
+    def client(self) -> httpx.Client:
+        return api_client(httpx.MockTransport(self.handle))
 
 
 @pytest.fixture
-def ids(database: Engine) -> Iterator[dict[str, int]]:
-    app.dependency_overrides[get_engine] = lambda: database
-    app.dependency_overrides[get_clock] = lambda: lambda: NOW
-    found = {}
-    for name in ("ana", "luis"):
-        found[name] = create_account(database, name, PASSWORD, NOW)
-        set_money(database, found[name], Decimal("1000"))
-    yield found
-    app.dependency_overrides.clear()
-
-
-@pytest.fixture
-def ana(ids: dict[str, int]) -> TestClient:
-    return browser("ana")
-
-
-@pytest.fixture
-def luis(ids: dict[str, int]) -> TestClient:
-    return browser("luis")
-
-
+def fake_api(monkeypatch: pytest.MonkeyPatch) -> Iterator[FakeApi]:
+    monkeypatch.setenv("SEARCH_SECRET", SECRET)
+    monkeypatch.setenv("VENDOR_API_URL", "https://api.test/vendor/api")
+    yield FakeApi()

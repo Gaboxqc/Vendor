@@ -2,6 +2,7 @@
 and every risk in `design.md`, and every test it names still exists. A renamed or deleted test
 fails here instead of leaving the list quietly wrong."""
 
+import os
 import re
 from pathlib import Path
 
@@ -13,6 +14,9 @@ WAITING = "**Waiting for Gabriel:**"
 
 BOX = re.compile(r"^- \[( |x)\] (.+)$", re.MULTILINE)
 PYTEST = re.compile(r"`(backend/tests/[\w/]+\.py)::(\w+)`")
+# Tests of the screens' data moved to the Gabox API with the data (decision 032).
+GABOX = re.compile(r"`gabox-api/(tests/vendor/[\w/]+\.py)::(\w+)`")
+GABOX_API = Path(os.environ.get("GABOX_API_DIR") or ROOT.parent / "gabox-api")
 VITEST = re.compile(r"`(frontend/src/[\w/.]+\.test\.tsx?) > \"([^\"]+)\"`")
 
 
@@ -53,7 +57,7 @@ def test_every_risk_has_a_row(risk: str) -> None:
 
 def test_every_pytest_named_still_exists() -> None:
     named = PYTEST.findall(VERIFICATION)
-    assert len(named) > 30
+    assert len(named) + len(GABOX.findall(VERIFICATION)) > 30
     for file, name in named:
         source = (ROOT / file).read_text(encoding="utf-8")
         assert re.search(rf"^def {name}\(", source, re.MULTILINE), f"{file}::{name} is gone"
@@ -65,3 +69,15 @@ def test_every_vitest_named_still_exists() -> None:
     for file, name in named:
         source = (ROOT / file).read_text(encoding="utf-8")
         assert f'it("{name}"' in source, f'{file} > "{name}" is gone'
+
+
+@pytest.mark.skipif(
+    not (GABOX_API / "tests" / "vendor").is_dir(),
+    reason="needs the gabox-api clone next to this one, or GABOX_API_DIR",
+)
+def test_every_gabox_api_test_named_still_exists() -> None:
+    named = GABOX.findall(VERIFICATION)
+    assert len(named) > 20
+    for file, name in named:
+        source = (GABOX_API / file).read_text(encoding="utf-8")
+        assert re.search(rf"^def {name}\(", source, re.MULTILINE), f"gabox-api/{file}::{name}"

@@ -24,7 +24,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/search/run": {
+    "/api/engine/start": {
         parameters: {
             query?: never;
             header?: never;
@@ -33,12 +33,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Start Search
-         * @description Start a search if one is due, and answer at once. Two searches never run together: the
-         *     search job holds a database lock.
-         */
-        post: operations["start_search_api_search_run_post"];
+        /** Start Search */
+        post: operations["start_search_api_engine_start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/engine/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish Run */
+        post: operations["finish_run_api_engine_runs__run_id__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -491,6 +504,26 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** DealIn */
+        DealIn: {
+            /** Title */
+            title: string;
+            /** Price Usd */
+            price_usd: number | string;
+            /** Usual Usd */
+            usual_usd?: number | string | null;
+            /**
+             * Posted
+             * Format: date-time
+             */
+            posted: string;
+            /** Ends */
+            ends?: string | null;
+            /** Url */
+            url: string;
+            /** Image Url */
+            image_url?: string | null;
+        };
         /** Find */
         Find: {
             /** Product Id */
@@ -526,6 +559,17 @@ export interface components {
         Finds: {
             /** Items */
             items: components["schemas"]["Find"][];
+        };
+        /** Finished */
+        Finished: {
+            /** Site */
+            site: string;
+            /** Ok */
+            ok: boolean;
+            /** Count */
+            count: number;
+            /** Message */
+            message: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -740,21 +784,23 @@ export interface components {
             /** Rejected */
             rejected: boolean;
         };
-        /** Run */
-        Run: {
-            /**
-             * Started
-             * Format: date-time
-             */
-            started: string;
-            /** Ended */
-            ended: string | null;
+        /**
+         * Result
+         * @description One site's result. `ok` false says the site failed, and `message` why; then nothing is
+         *     saved. A shop sends `shop_items`, DealNews sends `deals`.
+         */
+        Result: {
             /** Ok */
             ok: boolean;
-            /** Count */
-            count: number;
-            /** Message */
+            /**
+             * Message
+             * @default
+             */
             message: string;
+            /** Deals */
+            deals?: components["schemas"]["DealIn"][];
+            /** Shop Items */
+            shop_items?: components["schemas"]["ShopItemIn"][];
         };
         /** SaleOut */
         SaleOut: {
@@ -773,11 +819,6 @@ export interface components {
             sold_on: string;
             /** Profit Usd */
             profit_usd: string;
-        };
-        /** SearchStarted */
-        SearchStarted: {
-            /** Started */
-            started: boolean;
         };
         /**
          * SettingsChange
@@ -819,11 +860,22 @@ export interface components {
             /** Nio Per Usd */
             nio_per_usd: string;
         };
+        /** ShopItemIn */
+        ShopItemIn: {
+            /** Product Id */
+            product_id: string;
+            /** Title */
+            title: string;
+            /** Price Nio */
+            price_nio: number | string;
+            /** Url */
+            url: string;
+        };
         /** Site */
         Site: {
             /** Site */
             site: string;
-            last_run: components["schemas"]["Run"] | null;
+            last_run: components["schemas"]["api__vendor__routes__sources__Run"] | null;
             /** Last Good Read */
             last_good_read: string | null;
         };
@@ -831,6 +883,17 @@ export interface components {
         Sources: {
             /** Sites */
             sites: components["schemas"]["Site"][];
+        };
+        /**
+         * Started
+         * @description `started` is false when the last search began less than 2 hours ago; then `runs` is
+         *     empty and the engine reads nothing.
+         */
+        Started: {
+            /** Started */
+            started: boolean;
+            /** Runs */
+            runs: components["schemas"]["api__vendor__routes__engine_calls__Run"][];
         };
         /** ValidationError */
         ValidationError: {
@@ -852,6 +915,29 @@ export interface components {
         WeightChange: {
             /** Weight Lb */
             weight_lb: string;
+        };
+        /** Run */
+        api__vendor__routes__engine_calls__Run: {
+            /** Id */
+            id: number;
+            /** Site */
+            site: string;
+        };
+        /** Run */
+        api__vendor__routes__sources__Run: {
+            /**
+             * Started
+             * Format: date-time
+             */
+            started: string;
+            /** Ended */
+            ended: string | null;
+            /** Ok */
+            ok: boolean;
+            /** Count */
+            count: number;
+            /** Message */
+            message: string;
         };
     };
     responses: never;
@@ -895,7 +981,7 @@ export interface operations {
             };
         };
     };
-    start_search_api_search_run_post: {
+    start_search_api_engine_start_post: {
         parameters: {
             query?: never;
             header?: {
@@ -907,12 +993,49 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Successful Response */
-            202: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SearchStarted"];
+                    "application/json": components["schemas"]["Started"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    finish_run_api_engine_runs__run_id__post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-search-secret"?: string | null;
+            };
+            path: {
+                run_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Result"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Finished"];
                 };
             };
             /** @description Validation Error */

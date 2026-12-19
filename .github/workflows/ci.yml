@@ -12,21 +12,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    services:
-      # Throwaway, empty database for `alembic` up, down and up. It lives only for this job.
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_HOST_AUTH_METHOD: trust
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     env:
-      TEST_DATABASE_URL: postgresql+psycopg://postgres@localhost:5432/postgres
       GITLEAKS_VERSION: 8.30.1
       GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
     steps:
@@ -65,17 +51,16 @@ jobs:
       - name: python run.py check
         run: python run.py check
 
-      # The image Render runs (task 6): it must build, migrate its database and serve both the API
-      # and the screens. The PC has no Docker, so only CI checks this.
+      # The image Render runs: the search engine alone (decision 032). It must build and answer
+      # its health check. The PC has no Docker, so only CI checks this.
       - name: Build and try the Docker image
         run: |
           docker build -t vendor .
-          docker run -d --name vendor --network host -e PORT=8080 -e DATABASE_URL="$TEST_DATABASE_URL" vendor
+          docker run -d --name vendor --network host -e PORT=8080 vendor
           for i in $(seq 1 30); do
             curl -sf http://localhost:8080/api/health > health.json && break
             sleep 1
           done
           docker logs vendor
           cat health.json
-          grep -q '"database":"ok"' health.json
-          curl -sf http://localhost:8080/ | grep -q '<div id="root">'
+          grep -q '"status":"ok"' health.json

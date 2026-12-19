@@ -9,12 +9,10 @@ export default defineConfig({
   base: "/vendor/",
   plugins: [react(), tailwindcss()],
   server: {
-    // While developing, do what the personal site does: send /vendor/api to the FastAPI server.
+    // While developing, do what the personal site does: send /vendor/api to the Gabox API, run
+    // on this PC from the gabox-api repo. The path stays as it is: that API serves /vendor/api.
     proxy: {
-      "/vendor/api": {
-        target: "http://localhost:8000",
-        rewrite: (path) => path.replace(/^\/vendor/, ""),
-      },
+      "/vendor/api": { target: "http://localhost:8000" },
     },
   },
   test: {
