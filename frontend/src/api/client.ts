@@ -43,7 +43,7 @@ export class ApiError extends Error {
   }
 }
 
-/** The API's address, under the screens' own base path: `/vendor/api/...` (decision 020). */
+/** The API's address, under the screens' own base path: `/vendor/api/...` (decision 032). */
 export function api(path: string): string {
   return `${import.meta.env.BASE_URL}api/${path}`;
 }

@@ -31,6 +31,14 @@ The colors, corners and the Archivo typeface are set once in `src/index.css`, fr
 
 The home page screenshots in `src/assets/landing/` are of the real screens with made-up products, not real accounts or sales.
 
+## On Vercel
+
+The screens are their own Vercel project, built from this folder (decision 032). Sellers open them at `gabrielmayorga.dev/vendor`: the personal site forwards `/vendor/api/...` to the Gabox API and every other `/vendor` path to this project, without the `/vendor` part. `vercel.json` sets the build and the security headers, and keeps long cache times for the hashed files in `assets/`.
+
+Opened on the project's own address, `/vendor/` still works: `vercel.json` sends `/vendor/api/...` to the Gabox API and strips `/vendor` from everything else. Logging in only works through `gabrielmayorga.dev`, because the API accepts changes only from there.
+
+Project settings on Vercel: Root Directory `frontend`, framework Vite. Nothing else needs setting; the screens have no secrets.
+
 ## Types from the API
 
 `src/api/schema.d.ts` is generated from FastAPI's schema and committed (decision 007). After changing an endpoint, run `python run.py types` and commit the new file. `python run.py check` fails while the file and the API disagree.
