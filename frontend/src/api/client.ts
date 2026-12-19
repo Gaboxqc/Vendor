@@ -43,9 +43,13 @@ export class ApiError extends Error {
   }
 }
 
-/** The API's address, under the screens' own base path: `/vendor/api/...` (decision 032). */
+/** The API's address. On Vercel it is the Gabox API's own, `https://api.gabrielmayorga.dev/vendor/api/`
+ * from `.env.production`, so the browser also sends the portfolio dashboard's login, which opens
+ * Vendor as admin. In development and tests it is under the screens' base path, `/vendor/api/...`,
+ * which Vite forwards to the API on the PC. */
 export function api(path: string): string {
-  return `${import.meta.env.BASE_URL}api/${path}`;
+  const base = import.meta.env.VITE_API_URL || `${import.meta.env.BASE_URL}api/`;
+  return `${base}${path}`;
 }
 
 async function request(
@@ -53,7 +57,8 @@ async function request(
   path: string,
   body?: unknown,
 ): Promise<Response> {
-  const init: RequestInit = { method };
+  // The API is on another address of the same site: send its cookies with every call.
+  const init: RequestInit = { method, credentials: "include" };
   if (body !== undefined) {
     init.headers = { "Content-Type": "application/json" };
     init.body = JSON.stringify(body);

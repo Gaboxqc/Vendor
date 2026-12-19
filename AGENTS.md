@@ -4,7 +4,7 @@ Vendor finds tech deals on Amazon worth reselling in Nicaragua. Read `requiremen
 
 ## Stack
 
-React with TypeScript, built with Vite, for the screens on Vercel. Every screen is a React component (`decisions/008-react.md`). A small FastAPI search engine on Render. The data, logins, matching and the buying rule live in the `/vendor` section of the Gabox API, repo `gabox-api` (`decisions/032-screens-on-vercel-data-in-gabox-api.md`): change them there.
+React with TypeScript, built with Vite, for the screens on Vercel. Every screen is a React component (`decisions/008-react.md`). A small FastAPI search engine on Render. The data, logins, matching and the buying rule live in the `/vendor` section of the Gabox API, repo `gabox-api` (`decisions/032-screens-on-vercel-data-in-gabox-api.md`): change them there. The screens call the API's own address, and the portfolio dashboard login opens Vendor as admin (`decisions/033-dashboard-login-is-vendor-admin.md`).
 
 ## Commands
 
