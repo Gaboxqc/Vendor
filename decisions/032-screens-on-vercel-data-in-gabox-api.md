@@ -2,7 +2,7 @@
 
 18 December 2026
 
-Replaces decisions 003 and 020.
+Replaces decisions 003 and 020. Its "Login cookie" part is changed by decision 033.
 
 **Why.** A seller who opens Vendor after a quiet hour waits about a minute while Render's free server wakes up. Nobody should wait for the search engine just to read saved results. Gabriel asked for the layout StatPitch already uses.
 
